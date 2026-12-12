@@ -100,11 +100,11 @@ export class ParserInterpreter extends Parser {
     }
 
     public get atnState(): ATNState {
-        return this.#atn.states[this.state]!;
+        return this.#atn.getState(this.state);
     }
 
     public parse(startRuleIndex: number): ParserRuleContext {
-        const startRuleStartState = this.#atn.ruleToStartState[startRuleIndex]!;
+        const startRuleStartState = this.#atn.getRuleStartState(startRuleIndex);
 
         this.rootContext = this.createInterpreterRuleContext(null, ATNState.INVALID_STATE_NUMBER, startRuleIndex);
         if (startRuleStartState.isLeftRecursiveRule) {
@@ -141,7 +141,7 @@ export class ParserInterpreter extends Parser {
                         this.visitState(p);
                     } catch (e) {
                         if (e instanceof RecognitionException) {
-                            this.state = this.#atn.ruleToStopState[p.ruleIndex]!.stateNumber;
+                            this.state = this.#atn.getRuleStopState(p.ruleIndex).stateNumber;
                             this.errorHandler.reportError(this, e);
                             this.recover(e);
                         } else {
@@ -195,7 +195,7 @@ export class ParserInterpreter extends Parser {
                     const parentContext = this.parentContextStack[this.parentContextStack.length - 1];
                     const localctx =
                         this.createInterpreterRuleContext(parentContext[0], parentContext[1], this.context!.ruleIndex);
-                    this.pushNewRecursionContext(localctx, this.#atn.ruleToStartState[p.ruleIndex]!.stateNumber,
+                    this.pushNewRecursionContext(localctx, this.#atn.getRuleStartState(p.ruleIndex).stateNumber,
                         this.context!.ruleIndex);
                 }
                 break;
@@ -296,7 +296,7 @@ export class ParserInterpreter extends Parser {
     }
 
     protected visitRuleStopState(p: ATNState): void {
-        const ruleStartState = this.#atn.ruleToStartState[p.ruleIndex]!;
+        const ruleStartState = this.#atn.getRuleStartState(p.ruleIndex);
         if (ruleStartState.isLeftRecursiveRule) {
             const [parentContext, state] = this.parentContextStack.pop()!;
             this.unrollRecursionContexts(parentContext);
@@ -305,7 +305,7 @@ export class ParserInterpreter extends Parser {
             this.exitRule();
         }
 
-        const ruleTransition = this.#atn.states[this.state]!.transitions[0];
+        const ruleTransition = this.#atn.getState(this.state).transitions[0];
         if (!(ruleTransition instanceof RuleTransition)) {
             throw new Error("Expected a rule transition.");
         }

@@ -26,7 +26,7 @@ export class FailedPredicateException extends RecognitionException {
             input: recognizer.inputStream, ctx: recognizer.context,
         });
 
-        const s = recognizer.atn.states[recognizer.state]!;
+        const s = recognizer.atn.getState(recognizer.state);
         const trans = s.transitions[0];
         if (trans instanceof PredicateTransition) {
             this.ruleIndex = trans.ruleIndex;

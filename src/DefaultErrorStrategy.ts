@@ -198,7 +198,7 @@ export class DefaultErrorStrategy {
         if (this.inErrorRecoveryMode(recognizer)) {
             return;
         }
-        const s = recognizer.atn.states[recognizer.state]!;
+        const s = recognizer.atn.getState(recognizer.state);
         const la = recognizer.tokenStream.LA(1);
 
         // try cheaper subset first; might get lucky. seems to shave a wee bit off
@@ -703,7 +703,7 @@ export class DefaultErrorStrategy {
         const recoverSet = new IntervalSet();
         while (ctx !== null && ctx.invokingState >= 0) {
             // compute what follows who invoked us
-            const invokingState = atn.states[ctx.invokingState]!;
+            const invokingState = atn.getState(ctx.invokingState);
             const invokingTransition = invokingState.transitions[0];
             if (!(invokingTransition instanceof RuleTransition)) {
                 throw new Error("Expected a rule transition for the invoking state.");

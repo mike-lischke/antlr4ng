@@ -74,8 +74,10 @@ export class ATNConfig {
         return new ATNConfig({ alt }, state, context, semanticContext);
     }
 
-    public static createWithConfig(state: ATNState, config: ATNConfig, context?: PredictionContext): ATNConfig {
-        return new ATNConfig(config, state, context ?? config.context, config.semanticContext);
+    public static createWithConfig(state: ATNState, config: ATNConfig,
+        context?: PredictionContext | null): ATNConfig {
+
+        return new ATNConfig(config, state, context === undefined ? config.context : context, config.semanticContext);
     }
 
     public static createWithSemanticContext(state: ATNState, c: ATNConfig,

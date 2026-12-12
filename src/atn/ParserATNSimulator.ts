@@ -943,7 +943,7 @@ export class ParserATNSimulator extends ATNSimulator {
             if (lookToEndOfRule && config.state.epsilonOnlyTransitions) {
                 const nextTokens = this.atn.nextTokens(config.state);
                 if (nextTokens.contains(Token.EPSILON)) {
-                    const endOfRuleState = this.atn.ruleToStopState[config.state.ruleIndex]!;
+                    const endOfRuleState = this.atn.getRuleStopState(config.state.ruleIndex);
                     result.add(ATNConfig.createWithConfig(endOfRuleState, config), this.mergeCache);
                 }
             }
@@ -1120,7 +1120,11 @@ export class ParserATNSimulator extends ATNSimulator {
         const pairs: PredPrediction[] = [];
         let containsPredicate = false;
         for (let i = 1; i < altToPred.length; i++) {
-            const pred = altToPred[i]!;
+            const pred = altToPred[i];
+            if (!pred) {
+                throw new Error(`Missing semantic context for alternative ${i}.`);
+            }
+
             // un-predicated is indicated by SemanticContext.NONE
             if (ambigAlts.get(i)) {
                 pairs.push({ pred, alt: i });
@@ -1310,7 +1314,8 @@ export class ParserATNSimulator extends ATNSimulator {
             // run thru all possible stack tops in ctx
             if (config.context && !config.context.isEmpty()) {
                 for (let i = 0; i < config.context.length; i++) {
-                    if (config.context.getReturnState(i) === PredictionContext.EMPTY_RETURN_STATE) {
+                    const returnStateNumber = config.context.getReturnState(i);
+                    if (returnStateNumber === PredictionContext.EMPTY_RETURN_STATE) {
                         if (fullCtx) {
                             configs.add(ATNConfig.createWithConfig(config.state, config,
                                 EmptyPredictionContext.instance), this.mergeCache);
@@ -1327,8 +1332,14 @@ export class ParserATNSimulator extends ATNSimulator {
                         continue;
                     }
 
-                    const returnState = this.atn.states[config.context.getReturnState(i)]!;
-                    const newContext = config.context.getParent(i)!; // "pop" return state
+                    // Direct table access, guarded once: this loop runs for every config that reaches a rule stop
+                    // state, so it must not pay for a helper call or a second `getReturnState`.
+                    const returnState = this.atn.states[returnStateNumber];
+                    if (!returnState) {
+                        throw new Error(`Invalid ATN state number ${returnStateNumber}.`);
+                    }
+
+                    const newContext = config.context.getParent(i); // "pop" return state
                     const c = ATNConfig.createWithContext(returnState, config.alt, newContext, config.semanticContext);
 
                     // While we have context to pop back from, we may have
@@ -1458,7 +1469,7 @@ export class ParserATNSimulator extends ATNSimulator {
         // state through epsilon edges and w/o leaving rule.
         for (let i = 0; i < numCtxs; i++) { // for each stack context
             const returnStateNumber = config.context.getReturnState(i);
-            const returnState = this.atn.states[returnStateNumber]!;
+            const returnState = this.atn.getState(returnStateNumber);
             // all states must have single outgoing epsilon edge
             if (returnState.transitions.length !== 1 || !returnState.transitions[0].isEpsilon) {
                 return false;

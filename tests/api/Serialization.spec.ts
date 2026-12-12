@@ -6,7 +6,7 @@
 
 import { describe, expect, it } from "vitest";
 
-import { ATNDeserializer, ATNSerializer } from "../../src/index.js";
+import { ATNDeserializer, ATNSerializer, RuleStartState, RuleStopState } from "../../src/index.js";
 import { MySQLLexer } from "../benchmarks/generated/MySQLLexer.js";
 import { MySQLParser } from "../benchmarks/generated/MySQLParser.js";
 
@@ -39,5 +39,29 @@ describe("Test Serialization and Deserialization", () => {
         expect(serialized2.length).toBe(serialized.length);
 
         expect(serialized2).toEqual(serialized);
+    });
+
+    it("State lookup", () => {
+        const atn = new ATNDeserializer().deserialize(MySQLParser._serializedATN);
+
+        const state = atn.getState(0);
+        expect(state).toBe(atn.states[0]);
+
+        expect(() => {
+            atn.getState(atn.states.length);
+        }).toThrow(/^Invalid ATN state number/);
+
+        const ruleStartState = atn.getRuleStartState(0);
+        expect(ruleStartState).toBeInstanceOf(RuleStartState);
+
+        const ruleStopState = atn.getRuleStopState(0);
+        expect(ruleStopState).toBeInstanceOf(RuleStopState);
+        expect(ruleStopState).toBe(ruleStartState.stopState);
+
+        // Removed states keep their slot, so a lookup has to fail instead of returning a stale state.
+        atn.removeState(state);
+        expect(() => {
+            atn.getState(0);
+        }).toThrow(/^Invalid ATN state number 0/);
     });
 });

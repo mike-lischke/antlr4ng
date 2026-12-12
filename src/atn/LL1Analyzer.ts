@@ -152,7 +152,7 @@ export class LL1Analyzer {
 
                     // run thru all possible stack tops in ctx
                     for (let i = 0; i < ctx.length; i++) {
-                        const returnState = this.atn.states[ctx.getReturnState(i)]!;
+                        const returnState = this.atn.getState(ctx.getReturnState(i));
                         this.doLook(returnState, stopState, ctx.getParent(i), look, lookBusy, calledRuleStack,
                             seeThruPreds, addEOF);
                     }

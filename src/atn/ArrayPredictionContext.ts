@@ -72,8 +72,9 @@ export class ArrayPredictionContext extends PredictionContext {
             }
 
             entries.push(this.returnStates[i].toString());
-            if (this.parents[i]) {
-                entries.push(this.parents[i]!.toString());
+            const parent = this.parents[i];
+            if (parent) {
+                entries.push(parent.toString());
             } else {
                 entries.push("null");
             }

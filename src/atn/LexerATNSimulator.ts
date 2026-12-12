@@ -460,15 +460,25 @@ export class LexerATNSimulator extends ATNSimulator {
             }
 
             if (!config.context.isEmpty()) {
-                for (let i = 0; i < config.context.length; i++) {
-                    if (config.context.getReturnState(i) !== PredictionContext.EMPTY_RETURN_STATE) {
-                        const newContext = config.context.getParent(i)!; // "pop" return state
-                        const returnState = this.atn.states[config.context.getReturnState(i)]!;
-                        cfg = LexerATNConfig.createWithConfig(returnState, config, newContext);
-                        currentAltReachedAcceptState = this.closure(input, cfg,
-                            configs, currentAltReachedAcceptState, speculative,
-                            treatEofAsEpsilon);
+                // Hoisted once: this is the lexer's inner loop, so `config.context` is read a single time and the
+                // state table is accessed directly with one guard instead of through a helper.
+                const context = config.context;
+                for (let i = 0; i < context.length; i++) {
+                    const returnStateNumber = context.getReturnState(i);
+                    if (returnStateNumber === PredictionContext.EMPTY_RETURN_STATE) {
+                        continue;
                     }
+
+                    const returnState = this.atn.states[returnStateNumber];
+                    if (!returnState) {
+                        throw new Error(`Invalid ATN state number ${returnStateNumber}.`);
+                    }
+
+                    const newContext = context.getParent(i); // "pop" return state
+                    cfg = LexerATNConfig.createWithConfig(returnState, config, newContext);
+                    currentAltReachedAcceptState = this.closure(input, cfg,
+                        configs, currentAltReachedAcceptState, speculative,
+                        treatEofAsEpsilon);
                 }
             }
 

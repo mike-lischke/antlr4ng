@@ -585,7 +585,7 @@ export abstract class Parser extends Recognizer<ParserATNSimulator> {
     public isExpectedToken(symbol: number): boolean {
         const atn = this.interpreter.atn;
         let ctx = this.context;
-        const s = atn.states[this.state]!;
+        const s = atn.getState(this.state);
         let following = atn.nextTokens(s);
         if (following.contains(symbol)) {
             return true;
@@ -594,7 +594,7 @@ export abstract class Parser extends Recognizer<ParserATNSimulator> {
             return false;
         }
         while (ctx !== null && ctx.invokingState >= 0 && following.contains(Token.EPSILON)) {
-            const invokingState = atn.states[ctx.invokingState]!;
+            const invokingState = atn.getState(ctx.invokingState);
             const invokingTransition = invokingState.transitions[0];
             if (!(invokingTransition instanceof RuleTransition)) {
                 throw new Error("Expected a rule transition for the invoking state.");
@@ -626,7 +626,7 @@ export abstract class Parser extends Recognizer<ParserATNSimulator> {
 
     public getExpectedTokensWithinCurrentRule(): IntervalSet {
         const atn = this.interpreter.atn;
-        const s = atn.states[this.state]!;
+        const s = atn.getState(this.state);
 
         return atn.nextTokens(s);
     }

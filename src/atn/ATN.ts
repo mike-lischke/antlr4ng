@@ -121,6 +121,57 @@ export class ATN {
         }
     }
 
+    /**
+     * Looks up a state by its number. Removed states keep their slot (see {@link removeState}) but are `null`, so a
+     * lookup can fail.
+     *
+     * @param stateNumber The number of the state to look up.
+     *
+     * @returns The state with the given number.
+     *
+     * @throws {Error} If the ATN has no state with that number.
+     */
+    public getState(stateNumber: number): ATNState {
+        const state = this.states[stateNumber];
+        if (!state) {
+            throw new Error(`Invalid ATN state number ${stateNumber}.`);
+        }
+
+        return state;
+    }
+
+    /**
+     * @param ruleIndex The index of the rule to look up.
+     *
+     * @returns The start state of the rule with the given index.
+     *
+     * @throws {Error} If there is no start state for that rule.
+     */
+    public getRuleStartState(ruleIndex: number): RuleStartState {
+        const state = this.ruleToStartState[ruleIndex];
+        if (!state) {
+            throw new Error(`No start state for rule ${ruleIndex}.`);
+        }
+
+        return state;
+    }
+
+    /**
+     * @param ruleIndex The index of the rule to look up.
+     *
+     * @returns The stop state of the rule with the given index.
+     *
+     * @throws {Error} If there is no stop state for that rule.
+     */
+    public getRuleStopState(ruleIndex: number): RuleStopState {
+        const state = this.ruleToStopState[ruleIndex];
+        if (!state) {
+            throw new Error(`No stop state for rule ${ruleIndex}.`);
+        }
+
+        return state;
+    }
+
     public getNumberOfDecisions(): number {
         return this.decisionToState.length;
     }
@@ -151,7 +202,7 @@ export class ATN {
             throw new Error("Invalid state number.");
         }
 
-        const s = this.states[stateNumber]!;
+        const s = this.getState(stateNumber);
         let following = this.nextTokens(s);
         if (!following.contains(Token.EPSILON)) {
             return following;
@@ -162,7 +213,7 @@ export class ATN {
         expected.addSet(following);
         expected.removeOne(Token.EPSILON);
         while (ctx !== null && ctx.invokingState >= 0 && following.contains(Token.EPSILON)) {
-            const invokingState = this.states[ctx.invokingState]!;
+            const invokingState = this.getState(ctx.invokingState);
             const invokingTransition = invokingState.transitions[0];
             if (!(invokingTransition instanceof RuleTransition)) {
                 throw new Error("Expected a rule transition for the invoking state.");

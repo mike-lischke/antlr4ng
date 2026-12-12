@@ -36,7 +36,7 @@ export class LexerATNConfig extends ATNConfig {
     }
 
     public static override createWithConfig(state: ATNState, config: LexerATNConfig,
-        context?: PredictionContext): LexerATNConfig {
+        context?: PredictionContext | null): LexerATNConfig {
 
         return new LexerATNConfig(config, state, context ?? null, config.lexerActionExecutor);
     }

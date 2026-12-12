@@ -35,7 +35,7 @@ export const predictionContextFromRuleContext = (atn: ATN, outerContext?: Parser
 
     // If we have a parent, convert it to a PredictionContext graph
     const parent = predictionContextFromRuleContext(atn, outerContext.parent);
-    const state = atn.states[outerContext.invokingState]!;
+    const state = atn.getState(outerContext.invokingState);
     const transition = state.transitions[0];
     if (!(transition instanceof RuleTransition)) {
         throw new Error("Expected a rule transition for the invoking state.");
@@ -303,8 +303,9 @@ export const combineCommonParents = (parents: Array<PredictionContext | null>): 
     }
 
     for (let q = 0; q < parents.length; q++) {
-        if (parents[q]) {
-            parents[q] = uniqueParents.get(parents[q]!) ?? null;
+        const parent = parents[q];
+        if (parent) {
+            parents[q] = uniqueParents.get(parent) ?? null;
         }
     }
 };
