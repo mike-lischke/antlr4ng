@@ -194,7 +194,7 @@ export class BufferedTokenStream implements TokenStream {
             stop = this.tokens.length - 1;
         }
 
-        for (let i = start; i < stop; i++) {
+        for (let i = start; i <= stop; i++) {
             const t = this.tokens[i];
             if (t.type === Token.EOF) {
                 subset.push(t); // Also include EOF.

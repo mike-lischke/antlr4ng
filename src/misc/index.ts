@@ -5,10 +5,14 @@
  */
 
 export * from "./BitSet.js";
+export * from "./DefaultEqualityComparator.js";
+export * from "./EqualityComparator.js";
 export * from "./HashMap.js";
 export * from "./HashSet.js";
 export * from "./Interval.js";
 export * from "./IntervalSet.js";
+export * from "./MultiMap.js";
+export * from "./ObjectEqualityComparator.js";
 export * from "./ParseCancellationException.js";
 export * from "./InterpreterDataReader.js";
 export * from "./OrderedHashMap.js";

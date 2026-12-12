@@ -6,6 +6,7 @@
 
 import type { CharStream } from "./CharStream.js";
 import { CommonTokenFactory } from "./CommonTokenFactory.js";
+import { IntStream } from "./IntStream.js";
 import { Token } from "./Token.js";
 import type { TokenFactory } from "./TokenFactory.js";
 import type { TokenSource } from "./TokenSource.js";
@@ -183,6 +184,20 @@ export class ListTokenSource implements TokenSource {
     }
 
     public getSourceName(): string {
-        return this.sourceName;
+        if (this.sourceName) {
+            return this.sourceName;
+        }
+
+        // Without an explicit name the name is inferred from the current or previous token, like in Java.
+        let token: Token | null = null;
+        if (this.i > 0 && this.i <= this.tokens.length) {
+            token = this.tokens[this.i - 1];
+        } else if (this.i < this.tokens.length) {
+            token = this.tokens[this.i];
+        }
+
+        const tokenSource = token?.tokenSource ?? null;
+
+        return tokenSource?.sourceName ?? IntStream.UNKNOWN_SOURCE_NAME;
     }
 }

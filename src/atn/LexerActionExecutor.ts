@@ -31,7 +31,14 @@ export class LexerActionExecutor implements LexerAction {
         this.actionType = -1;
         this.lexerActions = lexerActions ?? [];
 
-        return this;
+        // Like in Java, the executor is position dependent as soon as one of its actions is.
+        for (const lexerAction of this.lexerActions) {
+            if (lexerAction.isPositionDependent) {
+                this.isPositionDependent = true;
+
+                break;
+            }
+        }
     }
 
     /**

@@ -109,6 +109,26 @@ export class HashMap<K extends IComparable, V> {
     }
 
     public equals(o: HashMap<K, V>): boolean {
-        return this.backingStore.equals(o.backingStore);
+        if (this === o) {
+            return true;
+        }
+
+        if (o.size !== this.size) {
+            return false;
+        }
+
+        // The backing store compares keys only (it is also used for plain lookups), so the values have to be compared
+        // here.
+        for (const bucket of this.backingStore) {
+            if (!o.containsKey(bucket.key)) {
+                return false;
+            }
+
+            if (!DefaultEqualityComparator.instance.equals(bucket.value, o.get(bucket.key))) {
+                return false;
+            }
+        }
+
+        return true;
     }
 }

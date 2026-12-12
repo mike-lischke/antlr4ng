@@ -72,6 +72,12 @@ export abstract class SemanticContext implements IComparable {
             }
         }
 
+        // Like in Java, the collected predicates are removed from the set: only the one with the lowest precedence is
+        // added back by the caller.
+        for (const context of result) {
+            set.remove(context);
+        }
+
         return result;
     };
 
