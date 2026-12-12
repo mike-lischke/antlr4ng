@@ -89,10 +89,19 @@ Generated lexers/parsers import the runtime by package name (`antlr4ng`) and rel
   exception types, error messages and positions, `toString()` output, token/vocabulary handling, prediction results.
 - Do not redesign algorithms or "improve" the port while fixing a bug unless the bug requires it. Small, surgical
   fixes that keep the Java structure recognizable are preferred over rewrites.
+- Speed outranks everything else. Never accept a performance regression, and when several correct implementations
+  exist, take the fastest one even when it is longer, less elegant or grows the bundle. Priorities: correctness, then
+  speed, then bundle size.
 - Hot paths: `LexerATNSimulator`, `ParserATNSimulator`, `ATNConfig(Set)`, `PredictionContext*`, `SemanticContext`,
   `IntervalSet`, `BitSet`, the token streams and `MurmurHash`. Avoid per-character allocations, boxing, closures in
   inner loops and needless object churn. Keep DFA caches intact.
-- Performance claims are backed by the benchmarks, and benchmarks run only on explicit request.
+- In an inner loop, read the ATN tables directly and guard once; the checked accessors (`ATN.getState`,
+  `getRuleStartState`, `getRuleStopState`) exist for cold paths, the public API and for error reporting. Never make the
+  same lookup twice, and keep such accessors tiny and monomorphic so the JIT inlines them.
+- Hot-path code beats elegance: prefer a field or a local over a getter or method call, a typed array over a `Map` of
+  objects, and an early `continue`/`break` over a temporary flag.
+- Performance claims are backed by the benchmarks (`npm run time-lexer-speed`, `npm run run-benchmarks`), and
+  benchmarks run only on explicit request.
 
 ---
 
@@ -146,7 +155,9 @@ port relies on array holes (`new Array(n)`) or on a partially filled buffer, and
 that Java initializes to `0` must be filled explicitly (`.fill(0)`), since holes read as `undefined`.
 
 Never hide an absent entry behind a type assertion (`x[i] as T`). Fix the declaration, or narrow the value with a
-runtime check where it is required.
+runtime check where it is required. The `ATN` state tables have typed lookups for that: `getState`,
+`getRuleStartState` and `getRuleStopState` return the entry or throw where the Java runtime would fail on an empty slot,
+so use them instead of a `!` on `states`, `ruleToStartState` or `ruleToStopState`.
 
 ### JSDoc and comments
 

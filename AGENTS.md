@@ -30,6 +30,20 @@ the first command.
 `antlr4ng` is the TypeScript runtime for ANTLR4 grammars and the antlr-ng parser generator. It is a hand-written port
 of the Java runtime, has no runtime dependencies and ships as an ESM/CJS bundle plus declaration files.
 
+## Performance is the top priority
+
+This runtime sits on the hot path of every lexer and parser built with it, so speed outranks every other concern:
+
+- Never accept a performance regression, and never assume a change is free because it looks small. If a change touches
+  a hot path (`LexerATNSimulator`, `ParserATNSimulator`, `ATNConfig(Set)`, `PredictionContext*`, `SemanticContext`,
+  `IntervalSet`, `BitSet`, token streams, `MurmurHash`), measure it or choose the variant that is obviously cheaper.
+- When several correct implementations exist, always take the fastest one — even if it is longer, less elegant or makes
+  the bundle bigger. Order of priorities: correctness, then speed, then bundle size. Bundle size is secondary.
+- Keep hot paths free of allocations, boxing, closure creation and repeated lookups; prefer direct field access over
+  getters, helper calls and intermediate objects in inner loops, and never break the DFA caches.
+- Extra checks and convenience accessors belong at the API boundary and in cold paths (setup, deserialization, error
+  handling). In an inner loop the invariant is documented once and the access stays direct.
+
 ## Generated code
 
 Generated sources are never edited by hand. They live in folders named `generated` (for example `tests/generated`,
