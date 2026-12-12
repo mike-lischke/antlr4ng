@@ -4,7 +4,7 @@
 * can be found in the LICENSE.txt file in the project root.
 */
 
-/* eslint-disable max-classes-per-file, jsdoc/require-jsdoc, jsdoc/require-param, jsdoc/require-returns */
+/* eslint-disable jsdoc/require-param, jsdoc/require-returns */
 
 import { Recognizer } from "../Recognizer.js";
 import { ParserRuleContext } from "../ParserRuleContext.js";
@@ -147,11 +147,12 @@ class AND extends SemanticContext {
         if (precedencePredicates.length > 0) {
             // interested in the transition with the lowest precedence
             let reduced: SemanticContext.PrecedencePredicate | null = null;
-            precedencePredicates.forEach((p) => {
+            for (const p of precedencePredicates) {
                 if (reduced === null || p.precedence < reduced.precedence) {
                     reduced = p;
                 }
-            });
+            }
+
             if (reduced) {
                 operands.add(reduced);
             }
@@ -235,7 +236,9 @@ class AND extends SemanticContext {
     }
 
     public override toString(): string {
-        const s = this.operands.map((o) => { return o.toString(); });
+        const s = this.operands.map((o) => {
+            return o.toString();
+        });
 
         return (s.length > 3 ? s.slice(3) : s).join("&&");
     }
@@ -350,7 +353,9 @@ class OR extends SemanticContext {
     }
 
     public override toString() {
-        const s = this.operands.map((o) => { return o.toString(); });
+        const s = this.operands.map((o) => {
+            return o.toString();
+        });
 
         return (s.length > 3 ? s.slice(3) : s).join("||");
     }

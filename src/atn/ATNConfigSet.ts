@@ -4,7 +4,7 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable jsdoc/require-returns, jsdoc/require-param, max-classes-per-file */
+/* eslint-disable jsdoc/require-returns, jsdoc/require-param */
 
 import { ATN } from "./ATN.js";
 import { SemanticContext } from "./SemanticContext.js";
@@ -106,7 +106,7 @@ export class ATNConfigSet {
     public constructor(fullCtxOrOldSet?: boolean | ATNConfigSet) {
         if (fullCtxOrOldSet !== undefined) {
             if (typeof fullCtxOrOldSet === "boolean") {
-                this.fullCtx = fullCtxOrOldSet ?? true;
+                this.fullCtx = fullCtxOrOldSet;
             } else {
                 const old = fullCtxOrOldSet;
 

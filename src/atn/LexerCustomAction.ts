@@ -12,10 +12,10 @@ import { Lexer } from "../Lexer.js";
 import { MurmurHash } from "../utils/MurmurHash.js";
 
 /**
- * Executes a custom lexer action by calling {@link Recognizer.action} with the
+ * Executes a custom lexer action by calling {@link Lexer.action} with the
  * rule and action indexes assigned to the custom action. The implementation of
  * a custom action is added to the generated code for the lexer in an override
- * of {@link Recognizer//action} when the grammar is compiled.
+ * of {@link Lexer.action} when the grammar is compiled.
  *
  * This class may represent embedded actions created with the `{...}`
  * syntax in ANTLR 4, as well as actions created for lexer commands where the
@@ -25,15 +25,15 @@ export class LexerCustomAction implements LexerAction {
     public readonly ruleIndex: number;
     public readonly actionIndex: number;
     public readonly actionType: number;
-    public isPositionDependent: boolean = true;
+    public isPositionDependent = true;
 
     private cachedHashCode: number | undefined;
 
     /**
      * Constructs a custom lexer action with the specified rule and action indexes.
      *
-     * @param ruleIndex The rule index to use for calls to {@link Recognizer.action}.
-     * @param actionIndex The action index to use for calls to {@link Recognizer.action}.
+     * @param ruleIndex The rule index to use for calls to {@link Lexer.action}.
+     * @param actionIndex The action index to use for calls to {@link Lexer.action}.
      */
     public constructor(ruleIndex: number, actionIndex: number) {
         this.actionType = LexerActionType.CUSTOM;

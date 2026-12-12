@@ -51,6 +51,9 @@ interface SimState {
     dfaState: DFAState | null;
 }
 
+type LexerATNConfigFactory = (input: CharStream, config: LexerATNConfig, trans: Transition,
+    configs: ATNConfigSet, speculative: boolean, treatEofAsEpsilon: boolean) => LexerATNConfig | null;
+
 export class LexerATNSimulator extends ATNSimulator {
     public static debug = false;
 
@@ -79,17 +82,8 @@ export class LexerATNSimulator extends ATNSimulator {
 
     private options: LexerOptions;
 
-    /** Lookup table for lexer ATN config creation. */
-    private lexerATNConfigFactory: Array<
-        (
-            input: CharStream,
-            config: LexerATNConfig,
-            trans: Transition,
-            configs: ATNConfigSet,
-            speculative: boolean,
-            treatEofAsEpsilon: boolean,
-        ) => LexerATNConfig | null
-    >;
+    /** Lookup table for lexer ATN config creation. Not every transition type has an entry. */
+    private lexerATNConfigFactory?: Array<LexerATNConfigFactory | undefined>;
 
     /**
      * When we hit an accept state in either the DFA or the ATN, we
@@ -291,7 +285,7 @@ export class LexerATNSimulator extends ATNSimulator {
      */
     private getExistingTargetState(s: DFAState, t: number): DFAState | undefined {
         if (t >= this.options.minDFAEdge && t <= this.options.maxDFAEdge) {
-            const target = s.edges[t - this.options.minDFAEdge];
+            const target = s.edges[t - this.options.minDFAEdge] as DFAState | undefined;
 
             if (LexerATNSimulator.debug && target) {
                 console.log("reuse state " + s.stateNumber + " edge to " + target.stateNumber);
@@ -464,7 +458,7 @@ export class LexerATNSimulator extends ATNSimulator {
                 }
             }
 
-            if (config.context && !config.context.isEmpty()) {
+            if (!config.context.isEmpty()) {
                 for (let i = 0; i < config.context.length; i++) {
                     if (config.context.getReturnState(i) !== PredictionContext.EMPTY_RETURN_STATE) {
                         const newContext = config.context.getParent(i)!; // "pop" return state
@@ -504,7 +498,8 @@ export class LexerATNSimulator extends ATNSimulator {
         if (!this.lexerATNConfigFactory) {
             this.setupATNFactoryLookup();
         }
-        const factory = this.lexerATNConfigFactory[trans.transitionType];
+
+        const factory = this.lexerATNConfigFactory![trans.transitionType];
         if (!factory) {
             return null;
         }
