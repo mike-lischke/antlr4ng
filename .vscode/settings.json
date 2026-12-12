@@ -1,4 +1,18 @@
 {
     "jest.jestCommandLine": "npm run test --",
-    "jest.rootPath": "tests"
+    "jest.rootPath": "tests",
+    "chat.tools.terminal.autoApprove": {
+        "npx tsc": true,
+        "npx eslint": true,
+        "npx vitest": true,
+        "npm run test": true,
+        "npm run build": true,
+        "npm run generate-test-parsers": true,
+        "npm run generate-runtime-tests": true,
+        "npm run generate-xpath-lexer": true,
+        "git rev-parse": true,
+        "git status": true,
+        "git diff": true,
+        "gh": true
+    }
 }

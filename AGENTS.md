@@ -1,0 +1,73 @@
+# Rules for All AI Agents
+
+These rules apply to every AI model or automation working in this repository, independent of the tool. Read them before
+the first command.
+
+## The machine belongs to its owner
+
+- Work exclusively inside this repository's folder. Every file an agent reads, creates, changes or deletes lives there —
+  temporary files, backups and scratch data included. Paths outside the repository, the system temp directory among them,
+  need the user's explicit permission for that case; a task alone is not such a permission.
+- Change nothing on this computer without explicit permission from the user. That includes environment variables of a
+  running shell (`export`, assigning `PATH`), dotfiles such as `~/.zshrc`, global tool configuration, package
+  installations, `sudo` and anything outside this repository.
+- Reading files and printing information is always allowed. Writing files inside the repository is the normal case;
+  everything beyond that needs a request from the user.
+- Announce every step that does more than reading or editing files in the repository — builds, package installations,
+  parser generation, benchmarks, network calls with side effects — and run it only when asked.
+- Pass environment variables per invocation (`VAR=… command`) instead of exporting them for the session.
+- Never name a variable `path` or `PATH` in zsh. Both are bound to the `PATH` array, so `for path in …` empties `PATH`
+  for the rest of the shell session.
+- Use Node.js and TypeScript for tooling: `tsx`, Vitest, `esbuild`, `antlr-ng`, `antlr-tgen` and the `npm` scripts of
+  this repository. Do not use python, perl, sed or awk for logic or file editing.
+- Create files with `create` and change them with `edit`; a full rewrite replaces the previous content with `edit`
+  instead of deleting and recreating the file. Never delete or move a file or folder with a shell command (`rm`, `mv`)
+  and never write file content through redirection or heredocs — the IDE's language services cannot follow that, so
+  diagnostics go stale. Creating the parent folder of a new file with `mkdir -p` is fine.
+
+## What this repository is
+
+`antlr4ng` is the TypeScript runtime for ANTLR4 grammars and the antlr-ng parser generator. It is a hand-written port
+of the Java runtime, has no runtime dependencies and ships as an ESM/CJS bundle plus declaration files.
+
+## Generated code
+
+Generated sources are never edited by hand. They live in folders named `generated` (for example `tests/generated`,
+`tests/bugs/generated`, `tests/benchmarks/generated`, `src/tree/xpath/generated`), are not committed and are recreated
+with the npm scripts. Change the grammar, the fixture or the template instead, then regenerate.
+
+The checked-in files under `tests/rewriter/generatedCode/` are small hand-maintained stand-ins for generated lexers.
+Edit them only deliberately.
+
+## Quality gates
+
+- `npx tsc --noEmit` and `npm run test` are cheap and expected to be green; run them after changes.
+- ESLint has pre-existing findings across the ported code. Lint the files you touched and add no new findings; do not
+  clean up unrelated files and do not mass-apply `--fix`.
+- `npm run build` before running test suites that use generated parsers, because those import the package name
+  `antlr4ng`, which resolves to `dist/` rather than `src/`.
+- Benchmarks (`npm run run-benchmarks`, `npm run time-lexer-speed`), parser generation
+  (`npm run generate-test-parsers`, `npm run generate-runtime-tests`) and the full suite (`npm run full-test`) are
+  expensive or change tracked expectations. Run them only when the user asks for them; if you believe they are
+  needed, ask and wait for the answer.
+
+## Project conventions
+
+The coding conventions of this repository live in [.github/copilot-instructions.md](.github/copilot-instructions.md).
+They bind every agent, not only GitHub Copilot.
+
+## Language
+
+Source code, comments, documentation and commit messages are written in English. Reply to the user in the language
+they write in.
+
+## Documentation
+
+`ReadMe.md` and `release-notes.md` change only when the user asks for it or when a release is prepared. Refactorings,
+tests and internal fixes need no documentation change.
+
+## Commits
+
+- Commit only when the user asks for it. A finished task or a green test run is no reason to commit.
+- Show the commit message and wait for approval before committing, even when the user did not ask to review it.
+- Use present tense, imperative mood, in English (for example "Fix DFA edge lookup", not "Fixed …" or "Fixes …").
