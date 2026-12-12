@@ -46,16 +46,52 @@ export class CharStreamImpl implements CharStream {
     public name = "";
     public index = 0;
 
-    private data: Uint32Array;
+    /**
+     * The input data, either as the original string (when it contains no surrogate pairs, so a code point index is
+     * the same as a string index) or as an array of code points. Keeping the string for the common case avoids the
+     * conversion at construction time, makes look-ahead a plain string access and lets text extraction return a
+     * substring instead of building the text character by character.
+     */
+    private readonly data: string | Uint32Array;
 
     public constructor(input: string) {
-        // Convert input to UTF-32 code points.
-        const codePoints: number[] = [];
-        for (const char of input) {
-            codePoints.push(char.codePointAt(0)!);
+        if (CharStreamImpl.hasSurrogates(input)) {
+            this.data = CharStreamImpl.toCodePoints(input);
+        } else {
+            this.data = input;
+        }
+    }
+
+    private static hasSurrogates(input: string): boolean {
+        for (let i = 0; i < input.length; i++) {
+            const code = input.charCodeAt(i);
+            if (code >= 0xD800 && code <= 0xDFFF) {
+                return true;
+            }
         }
 
-        this.data = new Uint32Array(codePoints);
+        return false;
+    }
+
+    private static toCodePoints(input: string): Uint32Array {
+        const result = new Uint32Array(input.length);
+        let pos = 0;
+        for (let i = 0; i < input.length; i++) {
+            const code = input.charCodeAt(i);
+            if (code >= 0xD800 && code <= 0xDBFF && i + 1 < input.length) {
+                const next = input.charCodeAt(i + 1);
+                if (next >= 0xDC00 && next <= 0xDFFF) {
+                    result[pos++] = ((code - 0xD800) << 10) + (next - 0xDC00) + 0x10000;
+                    i++;
+
+                    continue;
+                }
+            }
+
+            result[pos++] = code;
+        }
+
+        return pos === result.length ? result : result.subarray(0, pos);
     }
 
     /**
@@ -88,7 +124,9 @@ export class CharStreamImpl implements CharStream {
             return Token.EOF;
         }
 
-        return this.data[pos];
+        const data = this.data;
+
+        return typeof data === "string" ? data.charCodeAt(pos) : data[pos];
     }
 
     // mark/release do nothing; we have entire buffer
@@ -161,11 +199,16 @@ export class CharStreamImpl implements CharStream {
     }
 
     private stringFromRange(start: number, stop?: number): string {
-        const data = this.data.slice(start, stop);
+        const data = this.data;
+        if (typeof data === "string") {
+            return data.slice(start, stop);
+        }
+
+        const end = stop ?? data.length;
         let result = "";
-        data.forEach((value) => {
-            result += String.fromCodePoint(value);
-        });
+        for (let i = start; i < end; i++) {
+            result += String.fromCodePoint(data[i]);
+        }
 
         return result;
     }

@@ -237,4 +237,20 @@ describe("TestCodePointCharStream", () => {
         s.seek(6);
         expect(s.LA(-1)).toBe(0x1F522);
     });
+
+    it("extractsTextFromBMPInput", () => {
+        const s = CharStream.fromString("hello world");
+        expect(s.getTextFromRange(6, 10)).toBe("world");
+        expect(s.getTextFromInterval(Interval.of(0, 4))).toBe("hello");
+        expect(s.getTextFromRange(3, 100)).toBe("lo world");
+    });
+
+    it("extractsTextFromSMPInput", () => {
+        const emoji = String.fromCodePoint(0x1F522);
+        const s = CharStream.fromString("a" + emoji + "b");
+        expect(s.size).toBe(3);
+        expect(s.LA(2)).toBe(0x1F522);
+        expect(s.getTextFromRange(0, 2)).toBe("a" + emoji + "b");
+        expect(s.getTextFromRange(1, 1)).toBe(emoji);
+    });
 });
