@@ -69,6 +69,10 @@ regenerate. Generated folders are excluded from the type check and the linter.
 The coding conventions of this repository live in [.github/copilot-instructions.md](.github/copilot-instructions.md).
 They bind every agent, not only GitHub Copilot.
 
+The reasoning behind the structural decisions (build pipeline, TypeScript setup, generated code, null modeling,
+performance priority, agent rules) is recorded in [docs/adr/](docs/adr/README.md). Read the relevant record before you
+change one of those areas, and add a new one when you make a decision that later work should not silently undo.
+
 ## Language
 
 Source code, comments, documentation and commit messages are written in English. Reply to the user in the language

@@ -13,6 +13,13 @@ import type { TokenStream } from "./TokenStream.js";
 import { isWritableToken } from "./WritableToken.js";
 import { Interval } from "./misc/Interval.js";
 
+/**
+ * A token stream that reads tokens directly from a token source and keeps only a moving window of them in memory.
+ *
+ * This class exists for parity with the Java runtime: `antlr4ng` itself never instantiates it (`CommonTokenStream` is
+ * the token stream the parsers use), so its buffer accessors are not on a hot path and may pay for an extra invariant
+ * check. Keep it for API compatibility; do not "optimize" it at the cost of clarity.
+ */
 export class UnbufferedTokenStream implements TokenStream {
     public readonly tokenSource: TokenSource;
 
