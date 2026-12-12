@@ -33,13 +33,13 @@ For every change, check:
    block, explicit accessibility, fields before constructors before methods, no `any`, no underscores in new
    identifiers, JSDoc on public API without types.
 7. **Tests** — new behavior needs a focused spec in the matching folder; bug fixes need a regression test (grammar in
-   `tests/bugs/grammars/` plus a spec in `tests/bugs/`). Check that tests import from `src/` and that generated suites
-   would see the change after `npm run build`.
+   `tests/bugs/grammars/` plus a spec in `tests/bugs/`). Specs that use generated code import the built package, so run
+   `npm run build` before testing.
 8. **Generated code** — nothing under a `generated/` folder may be edited by hand; the grammar, fixture or template
    must change instead.
 
-Do not report pre-existing findings as new issues. ESLint and the `tests/tsconfig.json` type check already have known
-baseline findings in ported code and generated fixtures; only report them when the change makes them worse.
+`npm run check`, `npm run lint` and `npm run test` are green at the baseline. Generated folders are excluded from both
+checks, so a new finding always comes from changed code.
 
 ## Report format
 

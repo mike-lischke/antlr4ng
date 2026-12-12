@@ -33,17 +33,16 @@ of the Java runtime, has no runtime dependencies and ships as an ESM/CJS bundle 
 ## Generated code
 
 Generated sources are never edited by hand. They live in folders named `generated` (for example `tests/generated`,
-`tests/bugs/generated`, `tests/benchmarks/generated`, `src/tree/xpath/generated`), are not committed and are recreated
-with the npm scripts. Change the grammar, the fixture or the template instead, then regenerate.
-
-The checked-in files under `tests/rewriter/generatedCode/` are small hand-maintained stand-ins for generated lexers.
-Edit them only deliberately.
+`tests/bugs/generated`, `tests/benchmarks/generated`, `tests/rewriter/generated`, `src/tree/xpath/generated`), are not
+committed and are recreated with the npm scripts. Change the grammar, the fixture or the template instead, then
+regenerate. Generated folders are excluded from the type check and the linter.
 
 ## Quality gates
 
-- `npx tsc --noEmit` and `npm run test` are cheap and expected to be green; run them after changes.
-- ESLint has pre-existing findings across the ported code. Lint the files you touched and add no new findings; do not
-  clean up unrelated files and do not mass-apply `--fix`.
+- `npm run check` (strict type check of `src` and `tests` with the native TypeScript compiler), `npm run lint` and
+  `npm run test` are expected to be green; run them after changes.
+- Keep the linter clean. Fix findings in the code instead of disabling rules; do not add new `eslint-disable`
+  comments without asking.
 - `npm run build` before running test suites that use generated parsers, because those import the package name
   `antlr4ng`, which resolves to `dist/` rather than `src/`.
 - Benchmarks (`npm run run-benchmarks`, `npm run time-lexer-speed`), parser generation

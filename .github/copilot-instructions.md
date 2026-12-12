@@ -133,6 +133,21 @@ Follow `eslint.config.mjs` and `tsconfig.json`; the rules below capture what the
   `noFallthroughCasesInSwitch`; ESLint rejects unnecessary conditionals (`no-unnecessary-condition`). Write every
   `case` in a block.
 
+### Arrays with absent entries
+
+The Java runtime uses `null` entries in object arrays and relies on index positions (DFA `edges`, `ATN.states`,
+`ruleToStartState`, `ArrayPredictionContext.parents`, the rewriter instruction list, the unbuffered token buffer). Keep
+those placeholders: never compact such an array, because the index carries meaning and `splice`/`filter` would silently
+remap it.
+
+Declare the element type honestly instead — `Array<DFAState | undefined>`, `Array<ATNState | null>` — because a plain
+`T[]` claims that every index holds a value. Use `null` where the Java code stores `null`, and `undefined` where the
+port relies on array holes (`new Array(n)`) or on a partially filled buffer, and document the invariant. Numeric arrays
+that Java initializes to `0` must be filled explicitly (`.fill(0)`), since holes read as `undefined`.
+
+Never hide an absent entry behind a type assertion (`x[i] as T`). Fix the declaration, or narrow the value with a
+runtime check where it is required.
+
 ### JSDoc and comments
 
 - Public API carries JSDoc, usually adapted from the Java source. Use `@param`/`@returns` without types, one blank
@@ -149,25 +164,27 @@ Follow `eslint.config.mjs` and `tsconfig.json`; the rules below capture what the
   named `*.spec.ts` and use `describe`/`it`/`expect`.
 - `isolate: false` means modules and static state are shared across spec files. Reset global state in the spec when a
   test depends on it.
-- Hand-written specs import the runtime from source, for example `import * as antlr4 from "../../src/index.js";`.
-- Generated conformance specs and some fixtures import the package name `antlr4ng`, which resolves to `dist/`. Run
-  `npm run build` before testing runtime changes that affect those suites.
+- Hand-written specs usually import the runtime from source, for example
+  `import * as antlr4 from "../../src/index.js";`. Specs that use generated code (conformance suite, rewriter) import
+  the package name `antlr4ng`, which resolves to `dist/`. Run `npm run build` before testing runtime changes that
+  affect those suites.
 - Generation:
-  - `npm run generate-test-parsers` compiles `tests/fixtures/grammars/*.g4`, `tests/bugs/grammars/*.g4` and the
-    benchmark grammars into their `generated/` folders (antlr-ng from `devDependencies`).
+  - `npm run generate-test-parsers` compiles `tests/fixtures/grammars/*.g4`, `tests/bugs/grammars/*.g4`,
+    `tests/rewriter/*.g4` and the benchmark grammars into their `generated/` folders (antlr-ng from
+    `devDependencies`).
   - `npm run generate-runtime-tests` runs `antlr-tgen` with `tests/fixtures/config.json` and the templates in
     `tests/fixtures/templates/` to produce the conformance suite.
   - `npm run generate-xpath-lexer` regenerates `src/tree/xpath/generated/` from `src/tree/xpath/XPathLexer.g4`.
-- Never edit files in a `generated/` folder. Change the grammar, fixture or template and regenerate.
+- Never edit files in a `generated/` folder. Change the grammar, fixture or template and regenerate. Generated folders
+  are excluded from the type check and the linter.
 - Regression tests for reported bugs: add the grammar under `tests/bugs/grammars/`, regenerate, and add a spec such as
   `tests/bugs/bug70.spec.ts`, `tests/bugs/bug97.spec.ts` or `tests/bugs/dfaStateCollision.spec.ts`.
 - Write tests for behavior a change introduces or fixes, preferably in the existing spec of the affected area. A
   failing test should fail without the fix and pass with it.
 - Focus a single test with `it.only` while debugging inside the spec file, and remove it before finishing. Do not skip
   tests without a documented reason.
-- Baseline: `npx tsc --noEmit` and `npm run test` are green. `npx eslint src` and
-  `npx tsc --noEmit -p tests/tsconfig.json` already report findings (ported code, generated fixtures) — do not treat
-  existing findings as part of your task.
+- Baseline: `npm run check` (strict, `src` and `tests`), `npm run lint` and `npm run test` are green. Keep them green;
+  generated folders are excluded from both checks.
 
 ---
 
@@ -176,8 +193,8 @@ Follow `eslint.config.mjs` and `tsconfig.json`; the rules below capture what the
 | Purpose | Command |
 |---------|---------|
 | Install dependencies | `npm i` |
-| Type check (source) | `npx tsc --noEmit` |
-| Lint selected files | `npx eslint <paths>` |
+| Type check (strict, src + tests) | `npm run check` |
+| Lint | `npm run lint` |
 | Build bundles and declarations | `npm run build` |
 | Unit tests | `npm run test` |
 | Generate test parsers | `npm run generate-test-parsers` |
@@ -187,7 +204,7 @@ Follow `eslint.config.mjs` and `tsconfig.json`; the rules below capture what the
 | Lexer speed test | `npm run time-lexer-speed` |
 | Tests plus benchmarks | `npm run full-test` |
 
-CI (`.github/workflows/nodejs.yml`) runs on Node 20 and 22: `npm ci`, both generator scripts, `npm run build` and
+CI (`.github/workflows/nodejs.yml`) runs on Node 24 and 26: `npm ci`, both generator scripts, `npm run build` and
 `npm run test`. A change that relies on generated files must survive that sequence from a clean checkout.
 
 ---

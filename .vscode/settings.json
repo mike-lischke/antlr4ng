@@ -6,6 +6,7 @@
         "npx eslint": true,
         "npx vitest": true,
         "npm run test": true,
+        "npm run check": true,
         "npm run build": true,
         "npm run generate-test-parsers": true,
         "npm run generate-runtime-tests": true,

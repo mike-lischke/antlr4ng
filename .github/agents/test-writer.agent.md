@@ -16,13 +16,14 @@ conventions from `.github/copilot-instructions.md` and the patterns of the exist
 | A runtime class/API (`IntervalSet`, `BitSet`, `CharStream`, token streams, rewriter, visitors, XPath) | `tests/api/<Class>.spec.ts` |
 | Parser/ATN simulator internals, profiling | `tests/parser/` |
 | `Recognizer` behavior | `tests/recognizer/` |
-| `TokenStreamRewriter` with the hand-maintained lexers in `tests/rewriter/generatedCode/` | `tests/rewriter/` |
+| `TokenStreamRewriter` with the generated lexers from `tests/rewriter/abc.g4` and `tests/rewriter/calc.g4` | `tests/rewriter/` |
 | A reported bug | grammar in `tests/bugs/grammars/`, spec `tests/bugs/<bug>.spec.ts` |
 | Conformance cases for grammars | grammar in `tests/fixtures/grammars/`, regenerate the suite |
 
-Never add or edit files under `tests/generated/`, `tests/bugs/generated/`, `tests/benchmarks/generated/` or
-`src/tree/xpath/generated/`. Those folders are generated and are not committed; change the grammar, the fixture or
-`tests/fixtures/templates/` and regenerate.
+Never add or edit files under `tests/generated/`, `tests/bugs/generated/`, `tests/benchmarks/generated/`,
+`tests/rewriter/generated/` or `src/tree/xpath/generated/`. Those folders are generated and are not committed; change
+the grammar, the fixture or `tests/fixtures/templates/` and regenerate with `npm run generate-test-parsers` or
+`npm run generate-runtime-tests`.
 
 ## Imports and structure
 
@@ -46,6 +47,8 @@ Never add or edit files under `tests/generated/`, `tests/bugs/generated/`, `test
 - Commands:
   - `npx vitest run tests/api/IntervalSet.spec.ts` for one file.
   - `npm run test` for the full suite.
-  - `npx tsc --noEmit` for the source. `npx tsc --noEmit -p tests/tsconfig.json` also has pre-existing findings in
-    generated fixtures — only keep your new specs free of errors.
+  - `npm run check` for the strict type check (src and tests) and `npm run lint` for ESLint. Both are green at the
+    baseline; generated folders are excluded.
+  - Specs that import generated code use the package name `antlr4ng` (resolves to `dist/`), so build before running
+    them.
 - Do not run the benchmarks or the generator scripts unless the user asks; they are expensive or regenerate many files.

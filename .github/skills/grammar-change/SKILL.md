@@ -20,7 +20,7 @@ regenerated, and the runtime must be rebuilt before the generated suites can see
 | `tests/fixtures/grammars/*.g4` | `npm run generate-test-parsers` | `tests/generated/` |
 | `tests/bugs/grammars/*.g4` | `npm run generate-test-parsers` | `tests/bugs/generated/` |
 | `tests/benchmarks/*.g4` (MySQLLexer, MySQLParser) | `npm run generate-test-parsers` | `tests/benchmarks/generated/` |
-| `tests/rewriter/*.g4` | manual / test-local, checked in as `tests/rewriter/generatedCode/` | that folder |
+| `tests/rewriter/*.g4` (abc, calc) | `npm run generate-test-parsers` | `tests/rewriter/generated/` |
 | `src/tree/xpath/XPathLexer.g4` | `npm run generate-xpath-lexer` | `src/tree/xpath/generated/` |
 
 The conformance specs themselves come from `tests/fixtures/config.json` plus the templates in
@@ -38,7 +38,8 @@ The conformance specs themselves come from `tests/fixtures/config.json` plus the
 
 - `npm run build` — generated code imports `antlr4ng`, which resolves to `dist/`.
 - `npm run test` — the whole suite; a grammar change can move expected outputs of the conformance specs.
-- `npx tsc --noEmit` — the runtime sources must still type check.
+- `npm run check` — the strict type check of `src/` and `tests/`; generated folders are excluded from it.
+- `npm run lint` — ESLint over `src/` and `tests/`, also excluding generated folders.
 
 ## 4. Judge changed expectations carefully
 
