@@ -20,32 +20,38 @@ export class LexerATNConfig extends ATNConfig {
 
     public readonly passedThroughNonGreedyDecision: boolean;
 
-    public constructor(config: Partial<LexerATNConfig>, state: ATNState, context: PredictionContext | null,
-        lexerActionExecutor: LexerActionExecutor | null) {
-        super(config, state, context ?? config.context!, context ? SemanticContext.NONE : config.semanticContext);
+    private constructor(state: ATNState, alt: number, context: PredictionContext | null,
+        semanticContext: SemanticContext | null, lexerActionExecutor: LexerActionExecutor | null,
+        passedThroughNonGreedyDecision: boolean, reachesIntoOuterContext = false,
+        precedenceFilterSuppressed = false) {
+        super(state, alt, context, semanticContext, reachesIntoOuterContext, precedenceFilterSuppressed);
 
-        this.lexerActionExecutor = context ? lexerActionExecutor : config.lexerActionExecutor ?? null;
-        this.passedThroughNonGreedyDecision = LexerATNConfig.checkNonGreedyDecision(config, this.state);
-
-        return this;
+        this.lexerActionExecutor = lexerActionExecutor;
+        this.passedThroughNonGreedyDecision = passedThroughNonGreedyDecision;
     }
 
     public static createWithExecutor(config: LexerATNConfig, state: ATNState,
         lexerActionExecutor: LexerActionExecutor | null): LexerATNConfig {
-        return new LexerATNConfig(config, state, config.context, lexerActionExecutor);
+        return new LexerATNConfig(state, config.alt, config.context, config.semanticContext, lexerActionExecutor,
+            LexerATNConfig.checkNonGreedyDecision(config, state), config.reachesIntoOuterContext,
+            config.precedenceFilterSuppressed);
     }
 
     public static override createWithConfig(state: ATNState, config: LexerATNConfig,
         context?: PredictionContext | null): LexerATNConfig {
 
-        return new LexerATNConfig(config, state, context ?? null, config.lexerActionExecutor);
+        return new LexerATNConfig(state, config.alt, context === undefined ? config.context : context,
+            config.semanticContext, config.lexerActionExecutor, LexerATNConfig.checkNonGreedyDecision(config, state),
+            config.reachesIntoOuterContext, config.precedenceFilterSuppressed);
     }
 
     public static override createWithContext(state: ATNState, alt: number, context: PredictionContext): LexerATNConfig {
-        return new LexerATNConfig({ alt }, state, context, null);
+        // A fresh configuration, like the `LexerATNConfig(state, alt, context)` constructor in Java: no action
+        // executor, no semantic context and no non-greedy decision yet.
+        return new LexerATNConfig(state, alt, context, null, null, false);
     }
 
-    private static checkNonGreedyDecision(source: Partial<LexerATNConfig>, target: ATNState): boolean {
+    private static checkNonGreedyDecision(source: LexerATNConfig, target: ATNState): boolean {
         if (source.passedThroughNonGreedyDecision) {
             return true;
         }

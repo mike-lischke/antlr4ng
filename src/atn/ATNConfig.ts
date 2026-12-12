@@ -52,37 +52,38 @@ export class ATNConfig {
     #semanticContext: SemanticContext;
 
     /** Never create config classes directly. Use the factory methods below. */
-    protected constructor(c: Partial<ATNConfig>, state: ATNState, context: PredictionContext | null,
-        semanticContext?: SemanticContext | null) {
+    protected constructor(state: ATNState, alt: number, context: PredictionContext | null,
+        semanticContext?: SemanticContext | null, reachesIntoOuterContext = false,
+        precedenceFilterSuppressed = false) {
         this.state = state;
-        this.alt = c.alt!;
+        this.alt = alt;
         this.context = context;
         this.#semanticContext = semanticContext ?? SemanticContext.NONE;
-        this.reachesIntoOuterContext = c.reachesIntoOuterContext!;
-
-        if (c.precedenceFilterSuppressed !== undefined) {
-            this.precedenceFilterSuppressed = c.precedenceFilterSuppressed;
-        }
+        this.reachesIntoOuterContext = reachesIntoOuterContext;
+        this.precedenceFilterSuppressed = precedenceFilterSuppressed;
     }
 
     public static duplicate(old: ATNConfig, semanticContext?: SemanticContext): ATNConfig {
-        return new ATNConfig(old, old.state, old.context, semanticContext ?? old.semanticContext);
+        return new ATNConfig(old.state, old.alt, old.context, semanticContext ?? old.semanticContext,
+            old.reachesIntoOuterContext, old.precedenceFilterSuppressed);
     }
 
     public static createWithContext(state: ATNState, alt: number, context: PredictionContext | null,
         semanticContext?: SemanticContext): ATNConfig {
-        return new ATNConfig({ alt }, state, context, semanticContext);
+        return new ATNConfig(state, alt, context, semanticContext);
     }
 
     public static createWithConfig(state: ATNState, config: ATNConfig,
         context?: PredictionContext | null): ATNConfig {
 
-        return new ATNConfig(config, state, context === undefined ? config.context : context, config.semanticContext);
+        return new ATNConfig(state, config.alt, context === undefined ? config.context : context,
+            config.semanticContext, config.reachesIntoOuterContext, config.precedenceFilterSuppressed);
     }
 
     public static createWithSemanticContext(state: ATNState, c: ATNConfig,
         semanticContext?: SemanticContext | null): ATNConfig {
-        return new ATNConfig(c, state, c.context, semanticContext);
+        return new ATNConfig(state, c.alt, c.context, semanticContext, c.reachesIntoOuterContext,
+            c.precedenceFilterSuppressed);
     }
 
     public hashCode(): number {
