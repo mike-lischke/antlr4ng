@@ -41,7 +41,7 @@ export class LL1Analyzer {
      */
     public getDecisionLookahead(s: ATNState): Array<IntervalSet | undefined> {
         const count = s.transitions.length;
-        const look = new Array<IntervalSet>(count);
+        const look = new Array<IntervalSet | undefined>(count);
         for (let alt = 0; alt < count; alt++) {
             const set = new IntervalSet();
             const lookBusy = new HashSet<ATNConfig>();

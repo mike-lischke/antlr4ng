@@ -20,8 +20,11 @@ export class UnbufferedTokenStream implements TokenStream {
      * A moving window buffer of the data being scanned. While there's a marker,
      * we keep adding to buffer. Otherwise, {@link #consume consume()} resets so
      * we start filling at index 0 again.
+     *
+     * Only the first {@link #n n} entries hold tokens. The remaining slots exist to avoid reallocating and are
+     * `undefined`, like the unused slots of the `Token[]` buffer in Java, which store `null`.
      */
-    protected tokens: Token[];
+    protected tokens: Array<Token | undefined>;
 
     /**
      * The number of tokens currently in {@link #tokens tokens}.
@@ -70,7 +73,7 @@ export class UnbufferedTokenStream implements TokenStream {
     public constructor(tokenSource: TokenSource, bufferSize?: number) {
         this.tokenSource = tokenSource;
         bufferSize = bufferSize ?? 256;
-        this.tokens = new Array<Token>(bufferSize);
+        this.tokens = new Array<Token | undefined>(bufferSize);
         this.n = 0;
         this.fill(1); // prime the pump
     }
@@ -82,7 +85,7 @@ export class UnbufferedTokenStream implements TokenStream {
                 bufferStartIndex + ".." + (bufferStartIndex + this.n));
         }
 
-        return this.tokens[i - bufferStartIndex];
+        return this.getTokenAt(i - bufferStartIndex);
     }
 
     // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -98,10 +101,10 @@ export class UnbufferedTokenStream implements TokenStream {
         }
 
         if (index >= this.n) {
-            return this.tokens[this.n - 1];
+            return this.getTokenAt(this.n - 1);
         }
 
-        return this.tokens[index];
+        return this.getTokenAt(index);
     }
 
     // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -133,7 +136,7 @@ export class UnbufferedTokenStream implements TokenStream {
 
         let result = "";
         for (let i = a; i <= b; i++) {
-            const t = this.tokens[i];
+            const t = this.getTokenAt(i);
             result += t.text;
         }
 
@@ -150,7 +153,7 @@ export class UnbufferedTokenStream implements TokenStream {
         }
 
         // buf always has at least tokens[p==0] in this method due to ctor
-        this.lastToken = this.tokens[this.p];   // track last token for LT(-1)
+        this.lastToken = this.getTokenAt(this.p);   // track last token for LT(-1)
 
         // if we're at last token and no markers, opportunity to flush buffer
         if (this.p === this.n - 1 && this.numMarkers === 0) {
@@ -232,7 +235,7 @@ export class UnbufferedTokenStream implements TokenStream {
         if (this.p === 0) {
             this.lastToken = this.lastTokenBufferStart;
         } else {
-            this.lastToken = this.tokens[this.p - 1];
+            this.lastToken = this.getTokenAt(this.p - 1);
         }
     }
 
@@ -271,7 +274,7 @@ export class UnbufferedTokenStream implements TokenStream {
      */
     protected fill(n: number): number {
         for (let i = 0; i < n; i++) {
-            if (this.n > 0 && this.tokens[this.n - 1].type === Token.EOF) {
+            if (this.n > 0 && this.getTokenAt(this.n - 1).type === Token.EOF) {
                 return i;
             }
 
@@ -296,5 +299,21 @@ export class UnbufferedTokenStream implements TokenStream {
 
     protected getBufferStartIndex(): number {
         return this.currentTokenIndex - this.p;
+    }
+
+    /**
+     * Reads a token from the buffer, verifying the invariant that only the slots below {@link #n n} are filled.
+     *
+     * @param index The index into {@link #tokens tokens}.
+     *
+     * @returns The token at the given index.
+     */
+    private getTokenAt(index: number): Token {
+        const token = this.tokens[index];
+        if (!token) {
+            throw new Error("No token buffered at index " + index);
+        }
+
+        return token;
     }
 }

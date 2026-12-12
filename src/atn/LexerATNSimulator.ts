@@ -697,19 +697,23 @@ export class LexerATNSimulator extends ATNSimulator {
             }
         }
 
+        if (!to) {
+            throw new Error("Cannot add a DFA edge without a target state or a configuration set.");
+        }
+
         // Add the edge.
         if (tk < this.options.minDFAEdge || tk > this.options.maxDFAEdge) {
             // Only track edges within the DFA bounds
-            return to!;
+            return to;
         }
 
         if (LexerATNSimulator.debug) {
             console.log("EDGE " + from + " -> " + to + " upon " + tk);
         }
 
-        from.edges[tk - this.options.minDFAEdge] = to!; // connect
+        from.edges[tk - this.options.minDFAEdge] = to; // connect
 
-        return to!;
+        return to;
     }
 
     /**

@@ -597,7 +597,7 @@ export class ParserATNSimulator extends ATNSimulator {
             }
         }
         // all adds to dfa are done after we've created full D state
-        D = this.addDFAEdge(dfa, previousD, t, D)!;
+        D = this.addDFAEdge(dfa, previousD, t, D);
 
         return D;
     }
@@ -1711,24 +1711,17 @@ export class ParserATNSimulator extends ATNSimulator {
     /**
      * Add an edge to the DFA, if possible. This method calls
      * {@link addDFAState} to ensure the `to` state is present in the
-     * DFA. If `from` is `null`, or if `t` is outside the
-     * range of edges that can be represented in the DFA tables, this method
-     * returns without adding the edge to the DFA.
-     *
-     * If `to` is `null`, this method returns `null`.
-     * Otherwise, this method returns the {@link DFAState} returned by calling
-     * {@link addDFAState} for the `to` state.
+     * DFA. If `t` is outside the range of edges that can be represented in the DFA tables, this method returns
+     * without adding the edge to the DFA.
      *
      * @param dfa The DFA
      * @param from The source state for the edge
      * @param t The input symbol
      * @param to The target state for the edge
      *
-     * @returns If `to` is `null`, this method returns `null`;
-     * otherwise this method returns the result of calling {@link addDFAState}
-     * on `to`
+     * @returns The {@link DFAState} returned by calling {@link addDFAState} for the `to` state.
      */
-    protected addDFAEdge(dfa: DFA, from: DFAState, t: number, to: DFAState): DFAState | null {
+    protected addDFAEdge(dfa: DFA, from: DFAState, t: number, to: DFAState): DFAState {
         if (ParserATNSimulator.debug) {
             console.log("EDGE " + from + " -> " + to + " upon " + this.getTokenName(t));
         }
