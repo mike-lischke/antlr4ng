@@ -143,7 +143,7 @@ export class TimeLexerSpeed {
 
     }
 
-    public lexNewGraphemeUTF8(fileName: String, n: number, clearLexerDFACache: boolean): void {
+    public lexNewGraphemeUTF8(fileName: string, n: number, clearLexerDFACache: boolean): void {
         const resourceName = TimeLexerSpeed.perfDir + "/" + fileName;
         const content = readFileSync(resourceName, { encoding: "utf-8" });
         const input = CharStream.fromString(content);

@@ -12,7 +12,7 @@ import { MySQLParser } from "../benchmarks/generated/MySQLParser.js";
 
 describe("Test Serialization and Deserialization", () => {
     it("Lexer", () => {
-        // eslint-disable-next-line no-underscore-dangle
+         
         const serialized = MySQLLexer._serializedATN;
 
         const deserializer = new ATNDeserializer();
@@ -27,7 +27,7 @@ describe("Test Serialization and Deserialization", () => {
     });
 
     it("Parser", () => {
-        // eslint-disable-next-line no-underscore-dangle
+         
         const serialized = MySQLParser._serializedATN;
 
         const deserializer = new ATNDeserializer();

@@ -19,7 +19,7 @@ import { Lexer } from "../Lexer.js";
 export class LexerPopModeAction implements LexerAction {
     public static readonly instance = new LexerPopModeAction();
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     public constructor() {
         this.actionType = LexerActionType.POP_MODE;
@@ -34,7 +34,7 @@ export class LexerPopModeAction implements LexerAction {
     }
 
     /**
-     * This action is implemented by calling {@link Lexer//popMode}.
+     * This action is implemented by calling {@link Lexer.popMode}.
      */
     public execute(lexer: Lexer): void {
         lexer.popMode();

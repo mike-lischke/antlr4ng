@@ -33,6 +33,9 @@ export abstract class Transition {
     public static readonly WILDCARD = 9;
     public static readonly PRECEDENCE = 10;
 
+    private static readonly DEFAULT_IS_EPSILON = false;
+    private static readonly DEFAULT_LABEL: IntervalSet | null = null;
+
     /** The target of this transition. */
     public target: ATNState;
 
@@ -50,11 +53,11 @@ export abstract class Transition {
      * transition consumes (matches) an input symbol.
      */
     public get isEpsilon(): boolean {
-        return false;
+        return Transition.DEFAULT_IS_EPSILON;
     }
 
     public get label(): IntervalSet | null {
-        return null;
+        return Transition.DEFAULT_LABEL;
     }
 
     public toString(): string {

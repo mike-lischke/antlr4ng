@@ -17,14 +17,14 @@ import { MurmurHash } from "../utils/MurmurHash.js";
  * This action is not serialized as part of the ATN, and is only required for
  * position-dependent lexer actions which appear at a location other than the
  * end of a rule. For more information about DFA optimizations employed for
- * lexer actions, see {@link LexerActionExecutor//append} and
- * {@link LexerActionExecutor//fixOffsetBeforeMatch}.
+ * lexer actions, see {@link LexerActionExecutor.append} and
+ * {@link LexerActionExecutor.fixOffsetBeforeMatch}.
  *
  * Constructs a new indexed custom action by associating a character offset
  * with a {@link LexerAction}.
  *
  * Note: This class is only required for lexer actions for which
- * {@link LexerAction//isPositionDependent} returns `true`.
+ * {@link LexerAction.isPositionDependent} returns `true`.
  *
  * @param offset The offset into the input {@link CharStream}, relative to
  * the token start index, at which the specified lexer action should be
@@ -37,7 +37,7 @@ export class LexerIndexedCustomAction implements LexerAction {
     public readonly offset: number;
     public readonly action: LexerAction;
     public readonly actionType: number;
-    public isPositionDependent: boolean = true;
+    public isPositionDependent = true;
 
     private cachedHashCode: number | undefined;
 

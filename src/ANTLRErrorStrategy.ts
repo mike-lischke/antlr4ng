@@ -45,7 +45,7 @@ export interface ANTLRErrorStrategy {
      * for calling {@link Parser.notifyErrorListeners} as appropriate.
      *
      * @param recognizer the parser instance
-     * @throws RecognitionException if the error strategy was not able to
+     * @throws {RecognitionException} if the error strategy was not able to
      * recover from the unexpected input symbol
      */
     recoverInline(recognizer: Parser): Token;
@@ -59,7 +59,7 @@ export interface ANTLRErrorStrategy {
      *
      * @param recognizer the parser instance
      * @param e the recognition exception to recover from
-     * @throws RecognitionException if the error strategy could not recover from
+     * @throws {RecognitionException} if the error strategy could not recover from
      * the recognition exception
      */
     recover(recognizer: Parser, e: RecognitionException): void;
@@ -79,7 +79,7 @@ export interface ANTLRErrorStrategy {
      * @see DefaultErrorStrategy#sync
      *
      * @param recognizer the parser instance
-     * @throws RecognitionException if an error is detected by the error
+     * @throws {RecognitionException} if an error is detected by the error
      * strategy but cannot be automatically recovered at the current state in
      * the parsing process
      */

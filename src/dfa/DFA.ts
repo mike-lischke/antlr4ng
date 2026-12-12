@@ -76,7 +76,7 @@ export class DFA {
       @returns The start state corresponding to the specified precedence, or
      * `null` if no start state exists for the specified precedence.
      *
-     * @throws IllegalStateException if this is not a precedence DFA.
+     * @throws {IllegalStateException} if this is not a precedence DFA.
      * @see #isPrecedenceDfa
      */
     public readonly getPrecedenceStartState = (precedence: number): DFAState | undefined => {
@@ -85,7 +85,7 @@ export class DFA {
         }
 
         // s0.edges is never null for a precedence DFA
-        if (!this.s0 || !this.s0.edges || precedence < 0 || precedence >= this.s0.edges.length) {
+        if (!this.s0?.edges || precedence < 0 || precedence >= this.s0.edges.length) {
             return undefined;
         }
 
@@ -174,7 +174,7 @@ export class DFA {
 
         const serializer = new DFASerializer(this, vocabulary);
 
-        return serializer.toString() ?? "";
+        return serializer.toString();
     }
 
     public toLexerString(): string {
@@ -184,7 +184,7 @@ export class DFA {
 
         const serializer = new LexerDFASerializer(this);
 
-        return serializer.toString() ?? "";
+        return serializer.toString();
     };
 
     public get length(): number {

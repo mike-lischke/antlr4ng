@@ -20,7 +20,7 @@ export class DecisionInfo {
      * The total number of times {@link ParserATNSimulator.adaptivePredict} was
      * invoked for this decision.
      */
-    public invocations: number = 0;
+    public invocations = 0;
 
     /**
      * The total time spent in {@link ParserATNSimulator.adaptivePredict} for
@@ -33,7 +33,7 @@ export class DecisionInfo {
      * perform profiling in a separate process which is warmed up by parsing the
      * input prior to profiling.
      */
-    public timeInPrediction: number = 0;
+    public timeInPrediction = 0;
 
     /**
      * The sum of the lookahead required for SLL prediction for this decision.
@@ -41,34 +41,34 @@ export class DecisionInfo {
      * reasons even when {@link PredictionMode.LL} or
      * {@link PredictionMode.LL_EXACT_AMBIG_DETECTION} is used.
      */
-    public sllTotalLook: number = 0;
+    public sllTotalLook = 0;
 
     /**
      * Gets the minimum lookahead required for any single SLL prediction to
      * complete for this decision, by reaching a unique prediction, reaching an
      * SLL conflict state, or encountering a syntax error.
      */
-    public sllMinLook: number = 0;
+    public sllMinLook = 0;
 
     /**
      * Gets the maximum lookahead required for any single SLL prediction to
      * complete for this decision, by reaching a unique prediction, reaching an
      * SLL conflict state, or encountering a syntax error.
      */
-    public sllMaxLook: number = 0;
+    public sllMaxLook = 0;
 
     /**
      * Gets the {@link LookaheadEventInfo} associated with the event where the
      * {@link sllMaxLook} value was set.
      */
-    public sllMaxLookEvent: LookaheadEventInfo;
+    public sllMaxLookEvent?: LookaheadEventInfo;
 
     /**
      * The sum of the lookahead required for LL prediction for this decision.
      * Note that LL prediction is only used when SLL prediction reaches a
      * conflict state.
      */
-    public llTotalLook: number = 0;
+    public llTotalLook = 0;
 
     /**
      * Gets the minimum lookahead required for any single LL prediction to
@@ -77,7 +77,7 @@ export class DecisionInfo {
      * {@link PredictionMode.LL}, an ambiguity state (for
      * {@link PredictionMode.LL_EXACT_AMBIG_DETECTION}, or a syntax error.
      */
-    public llMinLook: number = 0;
+    public llMinLook = 0;
 
     /**
      * Gets the maximum lookahead required for any single LL prediction to
@@ -86,13 +86,13 @@ export class DecisionInfo {
      * {@link PredictionMode.LL}, an ambiguity state (for
      * {@link PredictionMode.LL_EXACT_AMBIG_DETECTION}, or a syntax error.
      */
-    public llMaxLook: number = 0;
+    public llMaxLook = 0;
 
     /**
      * Gets the {@link LookaheadEventInfo} associated with the event where the
      * {@link llMaxLook} value was set.
      */
-    public llMaxLookEvent: LookaheadEventInfo;
+    public llMaxLookEvent?: LookaheadEventInfo;
 
     /**
      * A collection of {@link ContextSensitivityInfo} instances describing the
@@ -135,7 +135,7 @@ export class DecisionInfo {
      * @see ParserATNSimulator.computeTargetState
      * @see LexerATNSimulator.computeTargetState
      */
-    public sllATNTransitions: number = 0;
+    public sllATNTransitions = 0;
 
     /**
      * The total number of DFA transitions required during SLL prediction for
@@ -147,7 +147,7 @@ export class DecisionInfo {
      * @see ParserATNSimulator.getExistingTargetState
      * @see LexerATNSimulator.getExistingTargetState
      */
-    public sllDFATransitions: number = 0;
+    public sllDFATransitions = 0;
 
     /**
      * Gets the total number of times SLL prediction completed in a conflict
@@ -160,7 +160,7 @@ export class DecisionInfo {
      * this decision, {@link PredictionMode.SLL} would produce the same overall
      * parsing result as {@link PredictionMode.LL}.
      */
-    public llFallback: number = 0;
+    public llFallback = 0;
 
     /**
      * The total number of ATN transitions required during LL prediction for
@@ -177,7 +177,7 @@ export class DecisionInfo {
      * @see ParserATNSimulator.computeTargetState
      * @see LexerATNSimulator.computeTargetState
      */
-    public llATNTransitions: number = 0;
+    public llATNTransitions = 0;
 
     /**
      * The total number of DFA transitions required during LL prediction for
@@ -189,7 +189,7 @@ export class DecisionInfo {
      * @see ParserATNSimulator.getExistingTargetState
      * @see LexerATNSimulator.getExistingTargetState
      */
-    public llDFATransitions: number = 0;
+    public llDFATransitions = 0;
 
     /**
      * Constructs a new instance of the {@link DecisionInfo} class to contain

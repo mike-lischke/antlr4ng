@@ -4,7 +4,7 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable @typescript-eslint/naming-convention, jsdoc/require-returns, jsdoc/require-param */
+/* eslint-disable jsdoc/require-returns, jsdoc/require-param */
 
 import { CharStream } from "../../CharStream.js";
 import { CommonTokenStream } from "../../CommonTokenStream.js";
@@ -84,7 +84,9 @@ export class XPath {
 
     public split(path: string): XPathElement[] {
         const lexer = new XPathLexer(CharStream.fromString(path));
-        lexer.recover = (e: LexerNoViableAltException) => { throw e; };
+        lexer.recover = (e: LexerNoViableAltException) => {
+            throw e; 
+        };
 
         lexer.removeErrorListeners();
         lexer.addErrorListener(new XPathLexerErrorListener());
@@ -95,7 +97,7 @@ export class XPath {
             if (e instanceof LexerNoViableAltException) {
                 const pos = lexer.column;
                 const msg = "Invalid tokens or characters at index " + pos + " in path '" + path + "' -- " + e.message;
-                throw new RangeError(msg);
+                throw new RangeError(msg, { cause: e });
             }
             throw e;
         }
@@ -103,7 +105,7 @@ export class XPath {
         const tokens: Token[] = tokenStream.getTokens();
         const elements: XPathElement[] = [];
         const n: number = tokens.length;
-        let i: number = 0;
+        let i = 0;
 
         loop:
         while (i < n) {
@@ -111,7 +113,7 @@ export class XPath {
             let next: Token | undefined;
             switch (el.type) {
                 case XPathLexer.ROOT:
-                case XPathLexer.ANYWHERE:
+                case XPathLexer.ANYWHERE: {
                     const anywhere: boolean = el.type === XPathLexer.ANYWHERE;
                     i++;
                     next = tokens[i];
@@ -126,6 +128,7 @@ export class XPath {
                     i++;
 
                     break;
+                }
 
                 case XPathLexer.TOKEN_REF:
                 case XPathLexer.RULE_REF:
@@ -151,12 +154,16 @@ export class XPath {
      * path. The root `/` is relative to the node passed to {@link evaluate}.
      */
     public evaluate(t: ParseTree): Set<ParseTree> {
+        if (!(t instanceof ParserRuleContext)) {
+            throw new Error("XPath evaluation requires a ParserRuleContext.");
+        }
+
         const dummyRoot = new ParserRuleContext(null);
-        dummyRoot.addChild(t as ParserRuleContext);
+        dummyRoot.addChild(t);
 
         let work = new Set<ParseTree>([dummyRoot]);
 
-        let i: number = 0;
+        let i = 0;
         while (i < this.elements.length) {
             const next = new Set<ParseTree>();
             for (const node of work) {
@@ -165,7 +172,9 @@ export class XPath {
                     // e.g., //func/*/stat might have a token node for which
                     // we can't go looking for stat nodes.
                     const matching = this.elements[i].evaluate(node);
-                    matching.forEach((tree) => { next.add(tree); }, next);
+                    matching.forEach((tree) => {
+                        next.add(tree); 
+                    }, next);
                 }
             }
             i++;

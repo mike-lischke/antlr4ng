@@ -131,7 +131,7 @@ export class DefaultErrorStrategy {
      *
      */
     public recover(recognizer: Parser, _e: RecognitionException): void {
-        if (this.lastErrorIndex === recognizer.inputStream?.index && this.lastErrorStates.contains(recognizer.state)) {
+        if (this.lastErrorIndex === recognizer.inputStream.index && this.lastErrorStates.contains(recognizer.state)) {
             // Uh oh, another error at same token index and previously-visited
             // state in ATN; must be a case where LT(1) is in the recovery
             // token set so nothing got consumed. Consume a single token
@@ -139,7 +139,7 @@ export class DefaultErrorStrategy {
             recognizer.consume();
         }
 
-        this.lastErrorIndex = recognizer.inputStream?.index ?? 0;
+        this.lastErrorIndex = recognizer.inputStream.index;
 
         this.lastErrorStates.addOne(recognizer.state);
         const followSet = this.getErrorRecoverySet(recognizer);
@@ -267,7 +267,7 @@ export class DefaultErrorStrategy {
 
         const tokens = recognizer.tokenStream;
         let input;
-        if (tokens !== null && e.startToken) {
+        if (e.startToken) {
             if (e.startToken.type === Token.EOF) {
                 input = "<EOF>";
             } else {
@@ -463,7 +463,7 @@ export class DefaultErrorStrategy {
      * strategy for the current mismatched input, otherwise `false`
      */
     public singleTokenInsertion(recognizer: Parser): boolean {
-        const currentSymbolType = recognizer.tokenStream?.LA(1) ?? -1;
+        const currentSymbolType = recognizer.tokenStream.LA(1);
 
         // if current token is consistent with what could come after current
         // ATN state, then we know we're missing a token; error recovery
@@ -501,7 +501,7 @@ export class DefaultErrorStrategy {
      * `null`
      */
     public singleTokenDeletion(recognizer: Parser): Token | null {
-        const nextTokenType = recognizer.tokenStream?.LA(2) ?? -1;
+        const nextTokenType = recognizer.tokenStream.LA(2);
         const expecting = this.getExpectedTokens(recognizer);
         if (expecting.contains(nextTokenType)) {
             this.reportUnwantedToken(recognizer);
@@ -541,7 +541,7 @@ export class DefaultErrorStrategy {
      * override this method to create the appropriate tokens.
      */
     public getMissingSymbol(recognizer: Parser): Token {
-        const currentSymbol = recognizer.getCurrentToken() as CommonToken;
+        const currentSymbol = recognizer.getCurrentToken();
         const expecting = this.getExpectedTokens(recognizer);
         let expectedTokenType = Token.INVALID_TYPE;
         if (expecting.length !== 0) {
@@ -556,12 +556,12 @@ export class DefaultErrorStrategy {
         }
 
         let current = currentSymbol;
-        const lookBack = recognizer.tokenStream?.LT(-1) as CommonToken;
+        const lookBack = recognizer.tokenStream.LT(-1);
         if (current.type === Token.EOF && lookBack !== null) {
             current = lookBack;
         }
 
-        return recognizer.getTokenFactory().create(current.source,
+        return recognizer.getTokenFactory().create(current instanceof CommonToken ? current.source : [null, null],
             expectedTokenType, tokenText, Token.DEFAULT_CHANNEL,
             -1, -1, current.line, current.column);
     }
@@ -704,8 +704,12 @@ export class DefaultErrorStrategy {
         while (ctx !== null && ctx.invokingState >= 0) {
             // compute what follows who invoked us
             const invokingState = atn.states[ctx.invokingState]!;
-            const rt = invokingState.transitions[0] as RuleTransition;
-            const follow = atn.nextTokens(rt.followState);
+            const invokingTransition = invokingState.transitions[0];
+            if (!(invokingTransition instanceof RuleTransition)) {
+                throw new Error("Expected a rule transition for the invoking state.");
+            }
+
+            const follow = atn.nextTokens(invokingTransition.followState);
             recoverSet.addSet(follow);
             ctx = ctx.parent;
         }
@@ -716,10 +720,10 @@ export class DefaultErrorStrategy {
 
     /** Consume tokens until one matches the given token set. */
     public consumeUntil(recognizer: Parser, set: IntervalSet): void {
-        let ttype = recognizer.tokenStream?.LA(1) ?? -1;
+        let ttype = recognizer.tokenStream.LA(1);
         while (ttype !== Token.EOF && !set.contains(ttype)) {
             recognizer.consume();
-            ttype = recognizer.tokenStream?.LA(1) ?? -1;
+            ttype = recognizer.tokenStream.LA(1);
         }
     }
 }

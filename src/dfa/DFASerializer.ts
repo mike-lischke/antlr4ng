@@ -27,8 +27,7 @@ export class DFASerializer {
         let buf = "";
         const states = this.dfa.getStates();
         for (const s of states) {
-            let n = 0;
-            n = s.edges.length;
+            const n = s.edges.length;
 
             for (let i = 0; i < n; i++) {
                 const t = s.edges[i];
@@ -63,7 +62,7 @@ export class DFASerializer {
 
             return `${baseStateStr}=>${s.prediction}`;
         } else {
-            return `${baseStateStr}`;
+            return baseStateStr;
         }
     };
 }

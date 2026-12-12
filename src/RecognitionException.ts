@@ -50,7 +50,7 @@ export class RecognitionException extends Error {
 
     public constructor(params: IExceptionParams) {
         super(params.message);
-        if (Error.captureStackTrace) {
+        if (typeof Error.captureStackTrace === "function") {
             Error.captureStackTrace(this, RecognitionException);
         }
 

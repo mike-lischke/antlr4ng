@@ -22,6 +22,10 @@ describe("Recognizer", () => {
                 throw new Error("Method not implemented.");
             }
 
+            public override get serializedATN(): number[] {
+                throw new Error("Method not implemented.");
+            }
+
             public get inputStream(): IntStream {
                 throw new Error("Method not implemented.");
             }

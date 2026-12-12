@@ -13,8 +13,12 @@
         "inlineSources": true,
         "isolatedModules": false,
         "allowSyntheticDefaultImports": true,
+        "strict": true,
         "strictNullChecks": true,
         "skipLibCheck": true,
+        "types": [
+            "node",
+        ],
     },
     "include": [
         "**/*.ts",
@@ -22,5 +26,8 @@
         "../dist/**/*.ts",
         "../src/**/*.ts",
     ],
-    "exclude": [],
+    "exclude": [
+        "**/generated/**",
+        "**/.antlr/**",
+    ],
 }

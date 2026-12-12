@@ -4,8 +4,6 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { Token } from "./Token.js";
 
 export class Vocabulary {
@@ -41,7 +39,7 @@ export class Vocabulary {
      * the source of display names, as described in
      * {@link #getDisplayName(int)}.
      */
-    public constructor(literalNames: Array<string | null>, symbolicNames: Array<string | null>,
+    public constructor(literalNames: Array<string | null> | null, symbolicNames: Array<string | null> | null,
         displayNames?: Array<string | null> | null) {
         this.literalNames = literalNames ?? Vocabulary.EMPTY_NAMES;
         this.symbolicNames = symbolicNames ?? Vocabulary.EMPTY_NAMES;

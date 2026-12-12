@@ -278,7 +278,7 @@ export const determineStatementRanges = (sql: string, delimiter: string): IState
                         result.push({
                             delimiter,
                             span: { start, length: tail - start },
-                            contentStart: haveContent ? head : start,
+                            contentStart: head,
                             state: StatementFinishState.OpenString,
                         });
                         start = tail;

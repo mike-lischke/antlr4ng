@@ -15,7 +15,9 @@ export class BitSet implements Iterable<number> {
     public constructor(data?: number[]) {
         if (data) {
             // Only use the lower 32 bits.
-            this.data = new Uint32Array(data.map((value) => { return value >>> 0; }));
+            this.data = new Uint32Array(data.map((value) => {
+                return value >>> 0; 
+            }));
         } else {
             this.data = new Uint32Array(1);
         }

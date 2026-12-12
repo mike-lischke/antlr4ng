@@ -25,9 +25,7 @@ import { createSingletonPredictionContext } from "./helpers.js";
  * Return {@link EMPTY} if `outerContext` is empty or null.
  */
 export const predictionContextFromRuleContext = (atn: ATN, outerContext?: ParserRuleContext): PredictionContext => {
-    if (!outerContext) {
-        outerContext = ParserRuleContext.empty;
-    }
+    outerContext ??= ParserRuleContext.empty;
 
     // if we are in RuleContext of start rule, s, then PredictionContext
     // is EMPTY. Nobody called us. (if we are empty, return empty)
@@ -38,7 +36,10 @@ export const predictionContextFromRuleContext = (atn: ATN, outerContext?: Parser
     // If we have a parent, convert it to a PredictionContext graph
     const parent = predictionContextFromRuleContext(atn, outerContext.parent);
     const state = atn.states[outerContext.invokingState]!;
-    const transition = state.transitions[0] as RuleTransition;
+    const transition = state.transitions[0];
+    if (!(transition instanceof RuleTransition)) {
+        throw new Error("Expected a rule transition for the invoking state.");
+    }
 
     return createSingletonPredictionContext(parent, transition.followState.stateNumber);
 };
@@ -90,7 +91,11 @@ export const getCachedPredictionContext = (context: PredictionContext, contextCa
     } else if (parents.length === 1) {
         updated = createSingletonPredictionContext(parents[0] ?? undefined, context.getReturnState(0));
     } else {
-        updated = new ArrayPredictionContext(parents, (context as ArrayPredictionContext).returnStates);
+        if (!(context instanceof ArrayPredictionContext)) {
+            throw new Error("Expected an array prediction context.");
+        }
+
+        updated = new ArrayPredictionContext(parents, context.returnStates);
     }
 
     contextCache.add(updated);
@@ -123,15 +128,21 @@ export const merge = (a: PredictionContext, b: PredictionContext, rootIsWildcard
     }
 
     // convert singleton so both are arrays to normalize
-    if (a instanceof SingletonPredictionContext) {
-        a = new ArrayPredictionContext([a.parent], [a.returnState]);
+    let left = a;
+    if (left instanceof SingletonPredictionContext) {
+        left = new ArrayPredictionContext([left.parent], [left.returnState]);
     }
 
-    if (b instanceof SingletonPredictionContext) {
-        b = new ArrayPredictionContext([b.parent], [b.returnState]);
+    let right = b;
+    if (right instanceof SingletonPredictionContext) {
+        right = new ArrayPredictionContext([right.parent], [right.returnState]);
     }
 
-    return mergeArrays(a as ArrayPredictionContext, b as ArrayPredictionContext, rootIsWildcard, mergeCache);
+    if (!(left instanceof ArrayPredictionContext) || !(right instanceof ArrayPredictionContext)) {
+        throw new Error("Expected array prediction contexts.");
+    }
+
+    return mergeArrays(left, right, rootIsWildcard, mergeCache);
 };
 
 /**

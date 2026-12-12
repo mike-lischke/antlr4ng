@@ -37,7 +37,7 @@ export class TokenTagToken extends CommonToken {
      * the token tag is unlabeled.
      */
     public constructor(tokenName: string, type: number, label: string | undefined);
-    public constructor(tokenName: string, type: number, label?: string | undefined) {
+    public constructor(tokenName: string, type: number, label?: string ) {
         super({ type, source: CommonToken.EMPTY_SOURCE });
         this.tokenName = tokenName;
         this.label = label;

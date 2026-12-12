@@ -27,5 +27,5 @@ export interface WritableToken extends Token {
 }
 
 export const isWritableToken = (candidate: unknown): candidate is WritableToken => {
-    return (candidate as WritableToken).setText !== undefined;
+    return typeof candidate === "object" && candidate !== null && "setText" in candidate;
 };

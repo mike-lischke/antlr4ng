@@ -167,7 +167,9 @@ export class IntervalSet {
     }
 
     public addSet(other: IntervalSet): this {
-        other.intervals.forEach((toAdd) => { return this.addInterval(toAdd); }, this);
+        other.intervals.forEach((toAdd) => {
+            this.addInterval(toAdd); 
+        }, this);
 
         return this;
     }
@@ -231,25 +233,19 @@ export class IntervalSet {
                 j++;
             } else if (mine.properlyContains(theirs)) {
                 // Overlap, add intersection, get next theirs.
-                if (!intersection) {
-                    intersection = new IntervalSet();
-                }
+                intersection ??= new IntervalSet();
 
                 intersection.addInterval(mine.intersection(theirs));
                 j++;
             } else if (theirs.properlyContains(mine)) {
                 // Overlap, add intersection, get next mine.
-                if (!intersection) {
-                    intersection = new IntervalSet();
-                }
+                intersection ??= new IntervalSet();
 
                 intersection.addInterval(mine.intersection(theirs));
                 i++;
             } else if (!mine.disjoint(theirs)) {
                 // Overlap, add intersection.
-                if (!intersection) {
-                    intersection = new IntervalSet();
-                }
+                intersection ??= new IntervalSet();
 
                 intersection.addInterval(mine.intersection(theirs));
 
@@ -262,8 +258,7 @@ export class IntervalSet {
                 // move both iterators to next ranges
                 if (mine.startsAfterNonDisjoint(theirs)) {
                     j++;
-                }
-                else if (theirs.startsAfterNonDisjoint(mine)) {
+                } else if (theirs.startsAfterNonDisjoint(mine)) {
                     i++;
                 }
             }
@@ -375,7 +370,7 @@ export class IntervalSet {
         this.cachedHashCode = undefined;
         if (toRemove.start === toRemove.stop) {
             this.removeOne(toRemove.start);
-        } else if (this.intervals !== null) {
+        } else {
             let pos = 0;
             for (const existing of this.intervals) {
                 // intervals are ordered

@@ -7,10 +7,10 @@
 // cspell: disable
 
 import { describe, expect, it } from "vitest";
-import * as antlr4 from "../../src/index.js";
+import * as antlr4 from "antlr4ng";
 
-import { ABC } from "./generatedCode/abc.js";
-import { Calc } from "./generatedCode/calc.js";
+import { abc as ABC } from "./generated/abc.js";
+import { calc as Calc } from "./generated/calc.js";
 
 /**
  * @param lexerClass The lexer class to use.
@@ -18,11 +18,10 @@ import { Calc } from "./generatedCode/calc.js";
  *
  * @returns A new TokenStreamRewriter instance.
  */
-const getRewriter = (lexerClass: typeof antlr4.Lexer, input: string) => {
+const getRewriter = (lexerClass: new (input: antlr4.CharStream) => antlr4.Lexer, input: string) => {
     const chars = antlr4.CharStream.fromString(input);
 
-    // @ts-ignore
-    const lexer: antlr4.Lexer = new lexerClass(chars);
+    const lexer = new lexerClass(chars);
     const tokens = new antlr4.CommonTokenStream(lexer);
     tokens.fill();
 
@@ -213,7 +212,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.insertBefore(1, "0");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "insert op <InsertBeforeOp@[@1,1:1='b',<2>,1:1]:\"0\"> within boundaries of previous " +
             "<ReplaceOp@[@0,0:0='a',<1>,1:0]..[@2,2:2='c',<3>,1:2]:\"x\">",
         );
@@ -228,7 +229,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.insertBefore(1, "0");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "insert op <InsertBeforeOp@[@1,1:1='b',<2>,1:1]:\"0\"> within boundaries of previous " +
             "<DeleteOp@[@0,0:0='a',<1>,1:0]..[@2,2:2='c',<3>,1:2]>",
         );
@@ -316,7 +319,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.insertBefore(4, "y");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "insert op <InsertBeforeOp@[@4,4:4='c',<3>,1:4]:\"y\"> within boundaries of previous " +
             "<ReplaceOp@[@2,2:2='c',<3>,1:2]..[@4,4:4='c',<3>,1:4]:\"x\">",
         );
@@ -360,7 +365,9 @@ describe("TokenStreamRewriter", () => {
 
         // Act/Assert
         for (const [from, to] of badRanges) {
-            expect(() => { return rewriter.replace(from, to, "x"); }).toThrow();
+            expect(() => {
+                rewriter.replace(from, to, "x"); 
+            }).toThrow();
         }
     });
 
@@ -395,7 +402,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.replace(3, 5, "foo");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "replace op boundaries of <ReplaceOp@[@3,3:3='c',<3>,1:3]..[@5,5:5='b',<2>,1:5]:\"foo\"> " +
             "overlap with previous <ReplaceOp@[@2,2:2='c',<3>,1:2]..[@4,4:4='c',<3>,1:4]:\"xyz\">",
         );
@@ -414,7 +423,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.replace(1, 3, "foo");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "replace op boundaries of <ReplaceOp@[@1,1:1='b',<2>,1:1]..[@3,3:3='c',<3>,1:3]:\"foo\"> " +
             "overlap with previous <ReplaceOp@[@2,2:2='c',<3>,1:2]..[@4,4:4='c',<3>,1:4]:\"xyz\">",
         );
@@ -503,7 +514,9 @@ describe("TokenStreamRewriter", () => {
         rewriter.replace(1, 2, "foo");
 
         // Assert
-        expect(() => { return rewriter.getText(); }).toThrow(
+        expect(() => {
+            return rewriter.getText(); 
+        }).toThrow(
             "replace op boundaries of <ReplaceOp@[@1,1:1='b',<2>,1:1]..[@2,2:2='c',<3>,1:2]:\"foo\"> overlap with " +
             "previous <ReplaceOp@[@0,0:0='a',<1>,1:0]..[@3,3:3='c',<3>,1:3]:\"bar\">",
         );

@@ -52,7 +52,7 @@ export class ListTokenSource implements TokenSource {
      *
      * @param tokens The collection of {@link Token} objects to provide as a
      * {@link TokenSource}.
-     * @throws NullPointerException if `tokens` is `null`
+     * @throws {NullPointerException} if `tokens` is `null`
      */
     public constructor(tokens: Token[]);
     /**
@@ -66,7 +66,7 @@ export class ListTokenSource implements TokenSource {
      * the next {@link Token} (or the previous token if the end of the input has
      * been reached).
      *
-     * @throws NullPointerException if `tokens` is `null`
+     * @throws {NullPointerException} if `tokens` is `null`
      */
     public constructor(tokens: Token[], sourceName: string);
     public constructor(tokens: Token[], sourceName?: string) {
@@ -183,15 +183,6 @@ export class ListTokenSource implements TokenSource {
     }
 
     public getSourceName(): string {
-        if (this.sourceName !== null) {
-            return this.sourceName;
-        }
-
-        const inputStream = this.inputStream;
-        if (inputStream !== null) {
-            return inputStream.getSourceName();
-        }
-
-        return "List";
+        return this.sourceName;
     }
 }

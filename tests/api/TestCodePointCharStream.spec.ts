@@ -38,7 +38,9 @@ describe("TestCodePointCharStream", () => {
 
     it("consumingEmptyStreamShouldThrow", () => {
         const s = CharStream.fromString("");
-        expect(() => { s.consume(); }).toThrow("cannot consume EOF");
+        expect(() => {
+            s.consume(); 
+        }).toThrow("cannot consume EOF");
     });
 
     it("singleLatinCodePointHasSize1", () => {
@@ -56,7 +58,9 @@ describe("TestCodePointCharStream", () => {
     it("consumingPastSingleLatinCodePointShouldThrow", () => {
         const s = CharStream.fromString("X");
         s.consume();
-        expect(() => { s.consume(); }).toThrow("cannot consume EOF");
+        expect(() => {
+            s.consume(); 
+        }).toThrow("cannot consume EOF");
     });
 
     it("singleLatinCodePointLookAheadShouldReturnCodePoint", () => {
@@ -96,7 +100,9 @@ describe("TestCodePointCharStream", () => {
     it("consumingPastSingleCJKCodePointShouldThrow", () => {
         const s = CharStream.fromString("\u611B");
         s.consume();
-        expect(() => { s.consume(); }).toThrow("cannot consume EOF");
+        expect(() => {
+            s.consume(); 
+        }).toThrow("cannot consume EOF");
     });
 
     it("singleCJKCodePointLookAheadShouldReturnCodePoint", () => {
@@ -129,7 +135,9 @@ describe("TestCodePointCharStream", () => {
         expect(s.index).toBe(0);
         s.consume();
         expect(s.index).toBe(1);
-        expect((() => { s.consume(); })).toThrow("cannot consume EOF");
+        expect((() => {
+            s.consume(); 
+        })).toThrow("cannot consume EOF");
     });
 
     it("singleEmojiCodePointLookAheadShouldReturnCodePoint", () => {

@@ -173,10 +173,6 @@ export abstract class Lexer extends Recognizer<LexerATNSimulator> implements Tok
 
     /** @returns a token from this source; i.e., match a token on the char stream. */
     public nextToken(): Token {
-        if (this.input === null) {
-            throw new Error("nextToken requires a non-null input stream.");
-        }
-
         /**
          * Mark start location in char stream so unbuffered streams are
          * guaranteed at least have text of current token
@@ -190,7 +186,7 @@ export abstract class Lexer extends Recognizer<LexerATNSimulator> implements Tok
                     return this.token!;
                 }
 
-                this.token = null;
+                this.resetToken();
                 this.channel = Token.DEFAULT_CHANNEL;
                 this.tokenStartCharIndex = this.input.index;
                 this.currentTokenStartLine = this.interpreter.line;
@@ -447,5 +443,10 @@ export abstract class Lexer extends Recognizer<LexerATNSimulator> implements Tok
 
     public set text(text: string) {
         this.#text = text;
+    }
+
+    /** Clears the current token so that the next match starts a fresh one. */
+    private resetToken(): void {
+        this.token = null;
     }
 }

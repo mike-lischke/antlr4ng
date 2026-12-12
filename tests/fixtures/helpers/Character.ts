@@ -3,8 +3,6 @@
  * Licensed under the MIT License. See License.txt in the project root for license information.
  */
 
-/* eslint-disable @typescript-eslint/naming-convention */
-
 import { getCategory, isDigit, isLowerCase, isUpperCase } from "unicode-properties";
 
 /**

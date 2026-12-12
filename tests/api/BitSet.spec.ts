@@ -112,7 +112,10 @@ describe("BitSet", () => {
     });
 
     it("Create a BitSet with values exceeding 32 bits", () => {
-        const bitSet = new BitSet([0x03fe1806000, 0x333300000001, 0x444123456abcde]);
+        // The last value exceeds Number.MAX_SAFE_INTEGER, so the runtime rounds it. The string form keeps the
+        // precision loss explicit instead of hiding it in a numeric literal.
+        const largeValue = Number("0x444123456abcde");
+        const bitSet = new BitSet([0x03fe1806000, 0x333300000001, largeValue]);
         expect(bitSet.get(5)).toEqual(false);
         expect(bitSet.get(13)).toEqual(true);
         expect(bitSet.get(33)).toEqual(false);

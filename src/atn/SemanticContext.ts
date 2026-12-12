@@ -186,11 +186,10 @@ class AND extends SemanticContext {
     }
 
     /**
-     * {@inheritDoc}
-     *
-     *
      * The evaluation of predicates by this context is short-circuiting, but
      * unordered.
+     *
+     * @inheritDoc
      */
     public evaluate<T extends ATNSimulator>(parser: Recognizer<T>,
         parserCallStack: ParserRuleContext): boolean {

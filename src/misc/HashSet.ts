@@ -244,7 +244,7 @@ export class HashSet<T> implements Iterable<T> {
     }
 
     public addAll(c: Iterable<T>): boolean {
-        let changed: boolean = false;
+        let changed = false;
 
         for (const o of c) {
             const existing: T = this.getOrAdd(o);
@@ -268,7 +268,7 @@ export class HashSet<T> implements Iterable<T> {
         }
 
         let buf = "{";
-        let first: boolean = true;
+        let first = true;
         for (const bucket of this.buckets) {
             if (bucket == null) {
                 continue;
@@ -299,7 +299,7 @@ export class HashSet<T> implements Iterable<T> {
                 continue;
             }
             buf += "[";
-            let first: boolean = true;
+            let first = true;
             for (const o of bucket) {
                 if (first) {
                     first = false;

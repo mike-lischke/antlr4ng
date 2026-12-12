@@ -4,7 +4,7 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable max-classes-per-file, jsdoc/require-param, @typescript-eslint/naming-convention */
+/* eslint-disable jsdoc/require-param */
 /* eslint-disable jsdoc/require-returns */
 
 import { Token } from "./Token.js";
@@ -95,7 +95,7 @@ export class TokenStreamRewriter {
     protected readonly programs = new Map<string, RewriteOperation[]>();
 
     /** Map String (program name) -> Integer index */
-    protected readonly lastRewriteTokenIndexes: Map<string, number>;
+    protected readonly lastRewriteTokenIndexes = new Map<string, number>();
 
     /**
      * @param tokens The token stream to modify
@@ -175,17 +175,13 @@ export class TokenStreamRewriter {
      */
     public delete(from: Token | number, to?: Token | number | null,
         programName = TokenStreamRewriter.DEFAULT_PROGRAM_NAME): void {
-        if (to == null) {
-            to = from;
-        }
+        to ??= from;
         this.replace(from, to, null, programName);
     }
 
     public getProgram(name: string): RewriteOperation[] {
         let is = this.programs.get(name);
-        if (is == null) {
-            is = this.initializeProgram(name);
-        }
+        is ??= this.initializeProgram(name);
 
         return is;
     }
@@ -246,8 +242,7 @@ export class TokenStreamRewriter {
                     buf.push(String(t.text));
                 }
                 i++; // move to next token
-            }
-            else {
+            } else {
                 i = op.execute(buf); // execute operation and skip
             }
         }
@@ -284,37 +279,35 @@ export class TokenStreamRewriter {
             }
             const rop = op;
             // Wipe prior inserts within range
-            const inserts = this.getKindOfOps(rewrites, InsertBeforeOp, i);
+            const inserts = this.getKindOfOps(rewrites, isInsertBeforeOp, i);
             for (const iop of inserts) {
                 if (iop.index === rop.index) {
                     // E.g., insert before 2, delete 2..2; update replace
                     // text to include insert before, kill insert
                     rewrites[iop.instructionIndex] = null;
                     rop.text = String(iop.text) + (rop.text != null ? rop.text.toString() : "");
-                }
-                else if (iop.index > rop.index && iop.index <= rop.lastIndex) {
+                } else if (iop.index > rop.index && iop.index <= rop.lastIndex) {
                     // delete insert as it's a no-op.
                     rewrites[iop.instructionIndex] = null;
                 }
             }
             // Drop any prior replaces contained within
-            const prevReplaces = this.getKindOfOps(rewrites, ReplaceOp, i);
+            const prevReplaces = this.getKindOfOps(rewrites, isReplaceOp, i);
             for (const prevRop of prevReplaces) {
-                if (prevRop.index >= rop.index && (prevRop as ReplaceOp).lastIndex <= rop.lastIndex) {
+                if (prevRop.index >= rop.index && prevRop.lastIndex <= rop.lastIndex) {
                     // delete replace as it's a no-op.
                     rewrites[prevRop.instructionIndex] = null;
                     continue;
                 }
                 // throw exception unless disjoint or identical
-                const disjoint = (prevRop as ReplaceOp).lastIndex < rop.index || prevRop.index > rop.lastIndex;
+                const disjoint = prevRop.lastIndex < rop.index || prevRop.index > rop.lastIndex;
                 // Delete special case of replace (text==null):
                 // D.i-j.u D.x-y.v	| boundaries overlap	combine to max(min)..max(right)
                 if (prevRop.text == null && rop.text == null && !disjoint) {
                     rewrites[prevRop.instructionIndex] = null; // kill first delete
                     rop.index = Math.min(prevRop.index, rop.index);
-                    rop.lastIndex = Math.max((prevRop as ReplaceOp).lastIndex, rop.lastIndex);
-                }
-                else if (!disjoint) {
+                    rop.lastIndex = Math.max(prevRop.lastIndex, rop.lastIndex);
+                } else if (!disjoint) {
                     throw new Error(`replace op boundaries of ${rop} overlap with previous ${prevRop}`);
                 }
             }
@@ -331,14 +324,13 @@ export class TokenStreamRewriter {
             }
             const iop = op;
             // combine current insert with prior if any at same index
-            const prevInserts = this.getKindOfOps(rewrites, InsertBeforeOp, i);
+            const prevInserts = this.getKindOfOps(rewrites, isInsertBeforeOp, i);
             for (const prevIop of prevInserts) {
                 if (prevIop.index === iop.index) {
                     if (prevIop instanceof InsertAfterOp) {
                         iop.text = this.catOpText(prevIop.text, iop.text);
                         rewrites[prevIop.instructionIndex] = null;
-                    }
-                    else if (prevIop instanceof InsertBeforeOp) { // combine objects
+                    } else if (prevIop instanceof InsertBeforeOp) { // combine objects
                         // convert to strings...we're in process of toString'ing
                         // whole token buffer so no lazy eval issue with any templates
                         iop.text = this.catOpText(iop.text, prevIop.text);
@@ -348,14 +340,14 @@ export class TokenStreamRewriter {
                 }
             }
             // look for replaces where iop.index is in range; error
-            const prevReplaces = this.getKindOfOps(rewrites, ReplaceOp, i);
+            const prevReplaces = this.getKindOfOps(rewrites, isReplaceOp, i);
             for (const rop of prevReplaces) {
                 if (iop.index === rop.index) {
                     rop.text = this.catOpText(iop.text, rop.text);
                     rewrites[i] = null;	// delete current insert
                     continue;
                 }
-                if (iop.index >= rop.index && iop.index <= (rop as ReplaceOp).lastIndex) {
+                if (iop.index >= rop.index && iop.index <= rop.lastIndex) {
                     throw new Error(`insert op ${iop} within boundaries of previous ${rop}`);
                 }
             }
@@ -392,11 +384,11 @@ export class TokenStreamRewriter {
     /**
      * Get all operations before an index of a particular kind
      */
-    private getKindOfOps<T extends RewriteOperation>(rewrites: Array<T | null>,
-        kind: new (...args: unknown[]) => T, before: number): T[] {
-        return rewrites.slice(0, before).filter((op) => {
-            return op && op instanceof kind;
-        }) as T[];
+    private getKindOfOps<T extends RewriteOperation>(rewrites: Array<RewriteOperation | null>,
+        predicate: (op: RewriteOperation) => op is T, before: number): T[] {
+        return rewrites.slice(0, before).filter((op): op is T => {
+            return op !== null && predicate(op);
+        });
     }
 }
 
@@ -492,3 +484,11 @@ class ReplaceOp extends RewriteOperation {
             ".." + this.tokens.get(this.lastIndex) + ":\"" + this.text + "\">";
     }
 }
+
+const isInsertBeforeOp = (op: RewriteOperation): op is InsertBeforeOp => {
+    return op instanceof InsertBeforeOp;
+};
+
+const isReplaceOp = (op: RewriteOperation): op is ReplaceOp => {
+    return op instanceof ReplaceOp;
+};

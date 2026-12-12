@@ -40,7 +40,7 @@ export class BailErrorStrategy extends DefaultErrorStrategy {
     /**
      * Instead of recovering from exception `e`, re-throw it wrapped
      * in a {@link ParseCancellationException} so it is not caught by the
-     * rule function catches. Use {@link Exception//getCause()} to get the
+     * rule function catches. Use {@link Exception.getCause()} to get the
      * original {@link RecognitionException}.
      */
     public override recover(recognizer: Parser, e: RecognitionException): void {

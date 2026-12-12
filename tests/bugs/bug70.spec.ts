@@ -148,7 +148,7 @@ describe("Lexer Newline Column Tracking", () => {
         const lexer = new TestLexer(charStream);
 
         // Simulate processing the first '\n' at position 0
-        charStream.index = 0;
+        charStream.seek(0);
         expect(lexer.checkCurrentColumnEqualsZero()).toBe(true); // Should match EMPTY_LINE
         expect(lexer.checkCurrentColumnGreaterThanZero()).toBe(false); // Should not match EOL
         

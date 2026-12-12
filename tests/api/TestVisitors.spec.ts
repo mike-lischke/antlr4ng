@@ -78,7 +78,7 @@ describe("TestVisitors", () => {
         expect(errors.length).toBe(1);
         expect(errors[0]).toBe("line 1:0 missing 'A' at '<EOF>'");
 
-        const listener = new class extends VisitorBasicVisitor<String> {
+        const listener = new class extends VisitorBasicVisitor<string> {
             public override visitErrorNode(node: ErrorNode): string {
                 return "Error encountered: " + node.getSymbol();
             }
@@ -111,7 +111,7 @@ describe("TestVisitors", () => {
         const context = parser.s();
         expect(context.toStringTree(parser)).toBe("(s A <EOF>)");
 
-        const listener = new class extends VisitorBasicVisitor<String> {
+        const listener = new class extends VisitorBasicVisitor<string> {
             public override visitTerminal(node: TerminalNode): string {
                 return node.getSymbol().toString() + "\n";
             }
@@ -139,7 +139,7 @@ describe("TestVisitors", () => {
         const context = parser.s();
         expect(context.toStringTree(parser)).toBe("(s A <EOF>)");
 
-        const listener = new class extends VisitorBasicVisitor<String> {
+        const listener = new class extends VisitorBasicVisitor<string> {
             public override visitTerminal(): string {
                 throw new Error("Should not be reachable");
             }
@@ -183,8 +183,7 @@ describe("TestVisitors", () => {
                 const right = this.visit(ctx.expr(1)!)!;
                 if (ctx.MUL() !== null) {
                     return left * right;
-                }
-                else {
+                } else {
                     return left / right;
                 }
             };
@@ -194,8 +193,7 @@ describe("TestVisitors", () => {
                 const right = this.visit(ctx.expr(1)!)!;
                 if (ctx.ADD() !== null) {
                     return left + right;
-                }
-                else {
+                } else {
                     return left - right;
                 }
             };

@@ -11,5 +11,5 @@ export class RuleStartState extends ATNState {
     public static override readonly stateType = ATNState.RULE_START;
 
     public stopState?: RuleStopState;
-    public isLeftRecursiveRule: boolean = false;
+    public isLeftRecursiveRule = false;
 }

@@ -122,14 +122,12 @@ export class RuntimeMetaData {
      */
     public static checkVersion(generatingToolVersion: string, compileTimeVersion: string): void {
         const runtimeVersion = RuntimeMetaData.VERSION;
-        let runtimeConflictsWithGeneratingTool = false;
-        let runtimeConflictsWithCompileTimeTool = false;
 
-        runtimeConflictsWithGeneratingTool = runtimeVersion !== generatingToolVersion &&
+        const runtimeConflictsWithGeneratingTool = runtimeVersion !== generatingToolVersion &&
             RuntimeMetaData.getMajorMinorVersion(runtimeVersion)
             !== RuntimeMetaData.getMajorMinorVersion(generatingToolVersion);
 
-        runtimeConflictsWithCompileTimeTool = runtimeVersion !== compileTimeVersion &&
+        const runtimeConflictsWithCompileTimeTool = runtimeVersion !== compileTimeVersion &&
             RuntimeMetaData.getMajorMinorVersion(runtimeVersion)
             !== RuntimeMetaData.getMajorMinorVersion(compileTimeVersion);
 

@@ -5,7 +5,6 @@
  */
 
 import { IntervalSet } from "../misc/IntervalSet.js";
-import { Token } from "../Token.js";
 import { ATNState } from "./ATNState.js";
 import { Transition } from "./Transition.js";
 
@@ -15,11 +14,7 @@ export class SetTransition extends Transition {
 
     public constructor(target: ATNState, set: IntervalSet) {
         super(target);
-        if (set) {
-            this.set = set;
-        } else {
-            this.set = IntervalSet.of(Token.INVALID_TYPE, Token.INVALID_TYPE);
-        }
+        this.set = set;
     }
 
     public get transitionType(): number {

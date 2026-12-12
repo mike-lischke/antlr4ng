@@ -15,7 +15,7 @@ import { MurmurHash } from "../utils/MurmurHash.js";
 export class LexerTypeAction implements LexerAction {
     public readonly type: number;
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     private cachedHashCode: number | undefined;
 

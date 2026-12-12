@@ -121,15 +121,15 @@ export class ParseTreePatternMatcher {
      * @param stop The stop delimiter.
      * @param escapeLeft The escape sequence to use for escaping a start or stop delimiter.
      *
-     * @throws Error if `start` is `null` or empty.
-     * @throws Error if `stop` is `null` or empty.
+     * @throws {Error} if `start` is `null` or empty.
+     * @throws {Error} if `stop` is `null` or empty.
      */
     public setDelimiters(start: string, stop: string, escapeLeft: string): void {
-        if (start === null || start.length === 0) {
+        if (start.length === 0) {
             throw new Error("start cannot be null or empty");
         }
 
-        if (stop === null || stop.length === 0) {
+        if (stop.length === 0) {
             throw new Error("stop cannot be null or empty");
         }
 
@@ -153,7 +153,7 @@ export class ParseTreePatternMatcher {
                 const labels = new MultiMap<string, ParseTree>();
                 const mismatchedNode = this.matchImpl(tree, pattern.getPatternTree(), labels);
 
-                return mismatchedNode === null;
+                return mismatchedNode === undefined;
             }
 
             case 3: {
@@ -221,7 +221,7 @@ export class ParseTreePatternMatcher {
             this.parser!.ruleNames, this.parser!.getATNWithBypassAlts(), tokens);
         parserInterp.removeErrorListeners();
 
-        let tree = null;
+        let tree: ParseTree;
         try {
             parserInterp.errorHandler = new BailErrorStrategy();
             tree = parserInterp.parse(patternRuleIndex);
@@ -295,9 +295,8 @@ export class ParseTreePatternMatcher {
                         throw new Error("invalid tag: " + tagChunk.tag + " in pattern: " + pattern);
                     }
                 }
-            } else {
-                const textChunk = chunk as TextChunk;
-                const input = CharStream.fromString(textChunk.text);
+            } else if (chunk instanceof TextChunk) {
+                const input = CharStream.fromString(chunk.text);
                 this.lexer!.inputStream = input;
                 let t = this.lexer!.nextToken();
                 while (t.type !== Token.EOF) {
@@ -429,27 +428,23 @@ export class ParseTreePatternMatcher {
             let mismatchedNode;
             // both are tokens and they have same type
             if (t1.getSymbol().type === t2.getSymbol().type) {
-                if (t2.getSymbol() instanceof TokenTagToken) { // x and <ID>
-                    const tokenTagToken = t2.getSymbol() as TokenTagToken;
+                const patternSymbol = t2.getSymbol();
+                if (patternSymbol instanceof TokenTagToken) { // x and <ID>
                     // track label->list-of-nodes for both token name and label (if any)
-                    labels.map(tokenTagToken.tokenName, tree);
-                    if (tokenTagToken.label !== undefined) {
-                        labels.map(tokenTagToken.label, tree);
+                    labels.map(patternSymbol.tokenName, tree);
+                    if (patternSymbol.label !== undefined) {
+                        labels.map(patternSymbol.label, tree);
                     }
                 } else {
                     if (t1.getText() === t2.getText()) {
                         // x and x
                     } else {
                         // x and y
-                        if (!mismatchedNode) {
-                            mismatchedNode = t1;
-                        }
+                        mismatchedNode ??= t1;
                     }
                 }
             } else {
-                if (!mismatchedNode) {
-                    mismatchedNode = t1;
-                }
+                mismatchedNode ??= t1;
             }
 
             return mismatchedNode;
@@ -468,9 +463,7 @@ export class ParseTreePatternMatcher {
                         labels.map(ruleTagToken.label, tree);
                     }
                 } else {
-                    if (!mismatchedNode) {
-                        mismatchedNode = tree;
-                    }
+                    mismatchedNode ??= tree;
                 }
 
                 return mismatchedNode;
@@ -478,9 +471,7 @@ export class ParseTreePatternMatcher {
 
             // (expr ...) and (expr ...)
             if (tree.getChildCount() !== patternTree.getChildCount()) {
-                if (!mismatchedNode) {
-                    mismatchedNode = tree;
-                }
+                mismatchedNode ??= tree;
 
                 return mismatchedNode;
             }
@@ -505,10 +496,11 @@ export class ParseTreePatternMatcher {
      */
     protected getRuleTagToken(t: ParseTree): RuleTagToken | undefined {
         if (t instanceof ParserRuleContext) {
-            if (t.getChildCount() === 1 && t.getChild(0) instanceof TerminalNode) {
-                const c = t.getChild(0) as TerminalNode;
-                if (c.getSymbol() instanceof RuleTagToken) {
-                    return c.getSymbol() as RuleTagToken;
+            const child = t.getChild(0);
+            if (t.getChildCount() === 1 && child instanceof TerminalNode) {
+                const symbol = child.getSymbol();
+                if (symbol instanceof RuleTagToken) {
+                    return symbol;
                 }
             }
         }

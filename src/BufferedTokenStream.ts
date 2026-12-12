@@ -5,7 +5,6 @@
  */
 
 /* eslint-disable jsdoc/require-param, jsdoc/require-returns, @typescript-eslint/naming-convention */
-/* eslint-disable jsdoc/no-undefined-types */
 
 import { Token } from "./Token.js";
 import { Lexer } from "./Lexer.js";
@@ -100,7 +99,7 @@ export class BufferedTokenStream implements TokenStream {
     }
 
     public consume(): void {
-        let skipEofCheck = false;
+        let skipEofCheck: boolean;
         if (this.p >= 0) {
             if (this.fetchedEOF) {
                 // the last token in tokens is EOF. skip check if p indexes any
@@ -176,9 +175,7 @@ export class BufferedTokenStream implements TokenStream {
         }
 
         start ??= 0;
-        if (stop === undefined) {
-            stop = this.tokens.length - 1;
-        }
+        stop ??= this.tokens.length - 1;
 
         if (start < 0 || stop >= this.tokens.length || stop < 0 || start >= this.tokens.length) {
             throw new RangeError("start " + start + " or stop " + stop + " not in 0.." + (this.tokens.length - 1));
@@ -339,9 +336,7 @@ export class BufferedTokenStream implements TokenStream {
      * EOF. If channel is -1, find any non default channel token.
      */
     public getHiddenTokensToRight(tokenIndex: number, channel?: number): Token[] | undefined {
-        if (channel === undefined) {
-            channel = -1;
-        }
+        channel ??= -1;
         this.lazyInit();
         if (tokenIndex < 0 || tokenIndex >= this.tokens.length) {
             throw new Error(`${tokenIndex} not in 0..${this.tokens.length - 1}`);
@@ -361,9 +356,7 @@ export class BufferedTokenStream implements TokenStream {
      * If channel is -1, find any non default channel token.
      */
     public getHiddenTokensToLeft(tokenIndex: number, channel?: number): Token[] | undefined {
-        if (channel === undefined) {
-            channel = -1;
-        }
+        channel ??= -1;
         this.lazyInit();
         if (tokenIndex < 0 || tokenIndex >= this.tokens.length) {
             throw new Error(`${tokenIndex} not in 0..${this.tokens.length - 1}`);
@@ -450,7 +443,9 @@ export class BufferedTokenStream implements TokenStream {
     /** Get all tokens from lexer until EOF. */
     public fill(): void {
         this.lazyInit();
-        while (this.fetch(1000) === 1000) { ; }
+        while (this.fetch(1000) === 1000) {
+            ; 
+        }
     }
 
     public setLine(line: number): void {

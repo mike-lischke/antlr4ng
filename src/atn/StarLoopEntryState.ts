@@ -24,5 +24,5 @@ export class StarLoopEntryState extends DecisionState {
      *
      * @see `DFA.isPrecedenceDfa`
      */
-    public precedenceRuleDecision: boolean = false;
+    public precedenceRuleDecision = false;
 }

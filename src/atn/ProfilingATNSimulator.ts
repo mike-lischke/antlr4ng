@@ -4,8 +4,6 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable jsdoc/require-returns, jsdoc/require-param, no-underscore-dangle */
-
 import { ParserRuleContext } from "../ParserRuleContext.js";
 import { TokenStream } from "../TokenStream.js";
 import { DFAState } from "../dfa/DFAState.js";
@@ -16,10 +14,10 @@ import { DecisionInfo } from "./DecisionInfo.js";
 import { ParserATNSimulator } from "./ParserATNSimulator.js";
 
 export class ProfilingATNSimulator extends ParserATNSimulator {
-    protected readonly decisions: DecisionInfo[];
-    protected numDecisions: number = 0;
+    protected readonly decisions: DecisionInfo[] = [];
+    protected numDecisions = 0;
 
-    protected currentDecision: number = 0;
+    protected currentDecision = 0;
     protected currentState?: DFAState;
 
     /**
@@ -36,8 +34,8 @@ export class ProfilingATNSimulator extends ParserATNSimulator {
      */
     protected conflictingAltResolvedBySLL: number | undefined;
 
-    private sllStopIndex: number = 0;
-    private llStopIndex: number = 0;
+    private sllStopIndex = 0;
+    private llStopIndex = 0;
 
     public constructor(parser: Parser) {
         const sharedContextCache = parser.interpreter.sharedContextCache;

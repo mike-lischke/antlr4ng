@@ -21,7 +21,7 @@ export class XPathTokenElement extends XPathElement {
         // return all children of t that match nodeName
         const nodes: ParseTree[] = [];
         for (const c of Trees.getChildren(t)) {
-            if (c instanceof TerminalNode && c.symbol) {
+            if (c instanceof TerminalNode) {
                 if ((c.symbol.type === this.tokenType && !this.invert) ||
                     (c.symbol.type !== this.tokenType && this.invert)) {
                     nodes.push(c);

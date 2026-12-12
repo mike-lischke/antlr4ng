@@ -5,7 +5,7 @@
  */
 
 // The documentation was taken from the Java implementation of the class, and is rather simple.
-/* eslint-disable jsdoc/require-returns, jsdoc/require-param-description, jsdoc/require-param */
+/* eslint-disable jsdoc/require-returns, jsdoc/require-param */
 
 /** An immutable inclusive interval a..b */
 export class Interval {

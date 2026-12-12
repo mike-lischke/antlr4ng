@@ -13,23 +13,23 @@ import { OrderedHashMap } from "../misc/OrderedHashMap.js";
 import { ATN } from "./ATN.js";
 import { ATNDeserializer } from "./ATNDeserializer.js";
 import { ATNState } from "./ATNState.js";
-import type { ActionTransition } from "./ActionTransition.js";
-import type { AtomTransition } from "./AtomTransition.js";
+import { ActionTransition } from "./ActionTransition.js";
+import { AtomTransition } from "./AtomTransition.js";
 import { BlockStartState } from "./BlockStartState.js";
 import { DecisionState } from "./DecisionState.js";
 import { LexerActionType } from "./LexerActionType.js";
-import type { LexerChannelAction } from "./LexerChannelAction.js";
-import type { LexerCustomAction } from "./LexerCustomAction.js";
-import type { LexerModeAction } from "./LexerModeAction.js";
-import type { LexerPushModeAction } from "./LexerPushModeAction.js";
-import type { LexerTypeAction } from "./LexerTypeAction.js";
-import type { LoopEndState } from "./LoopEndState.js";
-import type { PrecedencePredicateTransition } from "./PrecedencePredicateTransition.js";
-import type { PredicateTransition } from "./PredicateTransition.js";
-import type { RangeTransition } from "./RangeTransition.js";
+import { LexerChannelAction } from "./LexerChannelAction.js";
+import { LexerCustomAction } from "./LexerCustomAction.js";
+import { LexerModeAction } from "./LexerModeAction.js";
+import { LexerPushModeAction } from "./LexerPushModeAction.js";
+import { LexerTypeAction } from "./LexerTypeAction.js";
+import { LoopEndState } from "./LoopEndState.js";
+import { PrecedencePredicateTransition } from "./PrecedencePredicateTransition.js";
+import { PredicateTransition } from "./PredicateTransition.js";
+import { RangeTransition } from "./RangeTransition.js";
 import { RuleStartState } from "./RuleStartState.js";
-import type { RuleTransition } from "./RuleTransition.js";
-import type { SetTransition } from "./SetTransition.js";
+import { RuleTransition } from "./RuleTransition.js";
+import { SetTransition } from "./SetTransition.js";
 import { Transition } from "./Transition.js";
 
 /**
@@ -143,23 +143,31 @@ export class ATNSerializer {
                 this.data.push(action.actionType);
                 switch (action.actionType) {
                     case LexerActionType.CHANNEL: {
-                        const channel = (action as LexerChannelAction).channel;
-                        this.data.push(channel);
+                        if (!(action instanceof LexerChannelAction)) {
+                            throw new Error("Expected a channel lexer action.");
+                        }
+
+                        this.data.push(action.channel);
                         this.data.push(0);
                         break;
                     }
 
                     case LexerActionType.CUSTOM: {
-                        const ruleIndex = (action as LexerCustomAction).ruleIndex;
-                        const actionIndex = (action as LexerCustomAction).actionIndex;
-                        this.data.push(ruleIndex);
-                        this.data.push(actionIndex);
+                        if (!(action instanceof LexerCustomAction)) {
+                            throw new Error("Expected a custom lexer action.");
+                        }
+
+                        this.data.push(action.ruleIndex);
+                        this.data.push(action.actionIndex);
                         break;
                     }
 
                     case LexerActionType.MODE: {
-                        const mode = (action as LexerModeAction).mode;
-                        this.data.push(mode);
+                        if (!(action instanceof LexerModeAction)) {
+                            throw new Error("Expected a mode lexer action.");
+                        }
+
+                        this.data.push(action.mode);
                         this.data.push(0);
                         break;
                     }
@@ -177,8 +185,11 @@ export class ATNSerializer {
                     }
 
                     case LexerActionType.PUSH_MODE: {
-                        const mode = (action as LexerPushModeAction).mode;
-                        this.data.push(mode);
+                        if (!(action instanceof LexerPushModeAction)) {
+                            throw new Error("Expected a push mode lexer action.");
+                        }
+
+                        this.data.push(action.mode);
                         this.data.push(0);
                         break;
                     }
@@ -190,8 +201,11 @@ export class ATNSerializer {
                     }
 
                     case LexerActionType.TYPE: {
-                        const type = (action as LexerTypeAction).type;
-                        this.data.push(type);
+                        if (!(action instanceof LexerTypeAction)) {
+                            throw new Error("Expected a type lexer action.");
+                        }
+
+                        this.data.push(action.type);
                         this.data.push(0);
                         break;
                     }
@@ -237,8 +251,8 @@ export class ATNSerializer {
                     this.data.push(stateType);
                     this.data.push(s.ruleIndex);
 
-                    if ((s.constructor as typeof ATNState).stateType === ATNState.LOOP_END) {
-                        this.data.push((s as LoopEndState).loopBackState!.stateNumber);
+                    if (s instanceof LoopEndState) {
+                        this.data.push(s.loopBackState!.stateNumber);
                     } else {
                         if (s instanceof BlockStartState) {
                             this.data.push(s.endState!.stateNumber);
@@ -251,10 +265,8 @@ export class ATNSerializer {
                     }
 
                     for (const t of s.transitions) {
-                        const edgeType = t.transitionType;
-                        if (edgeType === Transition.SET || edgeType === Transition.NOT_SET) {
-                            const st = t as SetTransition;
-                            this.sets.set(st.set, true);
+                        if (t instanceof SetTransition) {
+                            this.sets.set(t.set, true);
                         }
                     }
                 }
@@ -289,30 +301,44 @@ export class ATNSerializer {
                         let arg3 = 0;
                         switch (edgeType) {
                             case Transition.RULE: {
-                                trg = (t as RuleTransition).followState.stateNumber;
-                                arg1 = (t as RuleTransition).target.stateNumber;
-                                arg2 = (t as RuleTransition).ruleIndex;
-                                arg3 = (t as RuleTransition).precedence;
+                                if (!(t instanceof RuleTransition)) {
+                                    throw new Error("Expected a rule transition.");
+                                }
+
+                                trg = t.followState.stateNumber;
+                                arg1 = t.target.stateNumber;
+                                arg2 = t.ruleIndex;
+                                arg3 = t.precedence;
                                 break;
                             }
 
                             case Transition.PRECEDENCE: {
-                                const ppt = t as PrecedencePredicateTransition;
-                                arg1 = ppt.precedence;
+                                if (!(t instanceof PrecedencePredicateTransition)) {
+                                    throw new Error("Expected a precedence predicate transition.");
+                                }
+
+                                arg1 = t.precedence;
                                 break;
                             }
 
                             case Transition.PREDICATE: {
-                                const pt = t as PredicateTransition;
-                                arg1 = pt.ruleIndex;
-                                arg2 = pt.predIndex;
-                                arg3 = pt.isCtxDependent ? 1 : 0;
+                                if (!(t instanceof PredicateTransition)) {
+                                    throw new Error("Expected a predicate transition.");
+                                }
+
+                                arg1 = t.ruleIndex;
+                                arg2 = t.predIndex;
+                                arg3 = t.isCtxDependent ? 1 : 0;
                                 break;
                             }
 
                             case Transition.RANGE: {
-                                arg1 = (t as RangeTransition).start;
-                                arg2 = (t as RangeTransition).stop;
+                                if (!(t instanceof RangeTransition)) {
+                                    throw new Error("Expected a range transition.");
+                                }
+
+                                arg1 = t.start;
+                                arg2 = t.stop;
                                 if (arg1 === Token.EOF) {
                                     arg1 = 0;
                                     arg3 = 1;
@@ -321,7 +347,11 @@ export class ATNSerializer {
                             }
 
                             case Transition.ATOM: {
-                                arg1 = (t as AtomTransition).labelValue;
+                                if (!(t instanceof AtomTransition)) {
+                                    throw new Error("Expected an atom transition.");
+                                }
+
+                                arg1 = t.labelValue;
                                 if (arg1 === Token.EOF) {
                                     arg1 = 0;
                                     arg3 = 1;
@@ -330,20 +360,27 @@ export class ATNSerializer {
                             }
 
                             case Transition.ACTION: {
-                                const at = t as ActionTransition;
-                                arg1 = at.ruleIndex;
-                                arg2 = at.actionIndex;
-                                arg3 = at.isCtxDependent ? 1 : 0;
+                                if (!(t instanceof ActionTransition)) {
+                                    throw new Error("Expected an action transition.");
+                                }
+
+                                arg1 = t.ruleIndex;
+                                arg2 = t.actionIndex;
+                                arg3 = t.isCtxDependent ? 1 : 0;
                                 break;
                             }
 
                             case Transition.SET: {
-                                arg1 = setIndices.get((t as SetTransition).set)!;
+                                if (t instanceof SetTransition) {
+                                    arg1 = setIndices.get(t.set)!;
+                                }
                                 break;
                             }
 
                             case Transition.NOT_SET: {
-                                arg1 = setIndices.get((t as SetTransition).set)!;
+                                if (t instanceof SetTransition) {
+                                    arg1 = setIndices.get(t.set)!;
+                                }
                                 break;
                             }
 

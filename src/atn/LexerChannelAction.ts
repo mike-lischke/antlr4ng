@@ -21,7 +21,7 @@ import { MurmurHash } from "../utils/MurmurHash.js";
 export class LexerChannelAction implements LexerAction {
     public readonly channel: number;
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     private cachedHashCode: number | undefined;
 
@@ -35,7 +35,7 @@ export class LexerChannelAction implements LexerAction {
      * value provided by {@link getChannel}.
      */
     public execute(lexer: Lexer): void {
-        // eslint-disable-next-line no-underscore-dangle
+         
         lexer.channel = this.channel;
     }
 

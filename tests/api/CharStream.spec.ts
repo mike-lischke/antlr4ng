@@ -21,7 +21,7 @@ describe("CharStream", () => {
     describe("reset", () => {
         it("should reset the CharStream index to 0", () => {
             const charStream = new CharStream(unicodeInput);
-            charStream.index = 5;
+            charStream.seek(5);
             charStream.reset();
             expect(charStream.index).toBe(0);
         });
@@ -36,8 +36,10 @@ describe("CharStream", () => {
 
         it("should throw an error if the CharStream index is at the end of the data", () => {
             const charStream = new CharStream(unicodeInput);
-            charStream.index = charStream.size;
-            expect(() => { return charStream.consume(); }).toThrow("cannot consume EOF");
+            charStream.seek(charStream.size);
+            expect(() => {
+                charStream.consume(); 
+            }).toThrow("cannot consume EOF");
         });
     });
 
@@ -70,7 +72,9 @@ describe("CharStream", () => {
 
         it("should do nothing for release", () => {
             const charStream = new CharStream(unicodeInput);
-            expect(() => { return charStream.release(0); }).not.toThrow();
+            expect(() => {
+                charStream.release(0); 
+            }).not.toThrow();
         });
     });
 
@@ -78,21 +82,21 @@ describe("CharStream", () => {
         it("should set the CharStream index to the specified index if it is less than or equal to the current index",
             () => {
                 const charStream = new CharStream(unicodeInput);
-                charStream.index = 5;
+                charStream.seek(5);
                 charStream.seek(3);
                 expect(charStream.index).toBe(3);
             });
 
         it("should set the CharStream index to the specified index if it is greater than the current index", () => {
             const charStream = new CharStream(unicodeInput);
-            charStream.index = 5;
+            charStream.seek(5);
             charStream.seek(8);
             expect(charStream.index).toBe(8);
         });
 
         it("should not set CharStream index beyond the data length", () => {
             const charStream = new CharStream(unicodeInput);
-            charStream.index = 5;
+            charStream.seek(5);
             charStream.seek(20);
             expect(charStream.index).toBe(17);
         });

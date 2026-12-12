@@ -13,12 +13,12 @@ import { MurmurHash } from "../utils/MurmurHash.js";
 
 /**
  * Implements the `pushMode` lexer action by calling
- * {@link Lexer//pushMode} with the assigned mode
+ * {@link Lexer.pushMode} with the assigned mode
  */
 export class LexerPushModeAction implements LexerAction {
     public readonly mode: number;
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     private cachedHashCode: number | undefined;
 

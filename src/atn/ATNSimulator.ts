@@ -63,7 +63,7 @@ export abstract class ATNSimulator {
      * performance (but not accuracy) of other parsers which are being used
      * concurrently.
      *
-     * @throws UnsupportedOperationException if the current instance does not
+     * @throws {UnsupportedOperationException} if the current instance does not
      * support clearing the DFA.
      */
     public abstract clearDFA(): void;

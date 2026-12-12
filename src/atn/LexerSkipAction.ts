@@ -9,7 +9,7 @@ import { LexerAction } from "./LexerAction.js";
 import { Lexer } from "../Lexer.js";
 
 /**
- * Implements the `skip` lexer action by calling {@link Lexer//skip}.
+ * Implements the `skip` lexer action by calling {@link Lexer.skip}.
  *
  * The `skip` command does not have any parameters, so this action is
  * implemented as a singleton instance exposed by {@link instance}.
@@ -18,7 +18,7 @@ export class LexerSkipAction implements LexerAction {
     /** Provides a singleton instance of this parameter-less lexer action. */
     public static readonly instance = new LexerSkipAction();
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     public constructor() {
         this.actionType = LexerActionType.SKIP;

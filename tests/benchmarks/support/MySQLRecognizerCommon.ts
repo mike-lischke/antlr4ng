@@ -63,10 +63,13 @@ export const getText = (context: ParserRuleContext, convertEscapes: boolean): st
 
         for (let index = 0; index < context.getChildCount(); ++index) {
             const child = context.textStringLiteral(index)!;
-            // eslint-disable-next-line no-underscore-dangle
+             
             const token = child._value;
             if (token?.type === MySQLParser.DOUBLE_QUOTED_TEXT || token?.type === MySQLParser.SINGLE_QUOTED_TEXT) {
-                let text = token.text || "''";
+                let text = token.text ?? "";
+                if (text.length === 0) {
+                    text = "''";
+                }
                 const quoteChar = text[0];
                 const doubledQuoteChar = quoteChar.repeat(2);
                 text = text.substr(1, text.length - 2); // Remove outer quotes.
@@ -123,7 +126,9 @@ export const getText = (context: ParserRuleContext, convertEscapes: boolean): st
                 result += c;
             }
 
-            if (pendingEscape) { result += "\\"; }
+            if (pendingEscape) {
+                result += "\\"; 
+            }
         }
 
         return result;
@@ -144,16 +149,18 @@ export const getText = (context: ParserRuleContext, convertEscapes: boolean): st
 export const sourceTextForRange = (start: Token | ParseTree, stop: Token | ParseTree | undefined,
     keepQuotes: boolean): string => {
 
-    const isToken = (start as Token).type !== undefined;
+    const isToken = "type" in start;
 
     let startToken: Token | null = start as Token;
     if (!isToken) {
-        startToken = (start instanceof TerminalNode) ? start.symbol : (start as ParserRuleContext).start;
+        startToken = (start instanceof TerminalNode) ? start.symbol
+            : (start instanceof ParserRuleContext ? start.start : null);
     }
 
     let stopToken: Token | null = stop as Token;
     if (!isToken) { // start + stop must either both Token or ParseTree instances.
-        stopToken = (stop instanceof TerminalNode) ? stop.symbol : (stop as ParserRuleContext).start;
+        stopToken = (stop instanceof TerminalNode) ? stop.symbol
+            : (stop instanceof ParserRuleContext ? stop.start : null);
     }
 
     const stream = startToken?.tokenSource?.inputStream;

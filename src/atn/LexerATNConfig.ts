@@ -46,8 +46,11 @@ export class LexerATNConfig extends ATNConfig {
     }
 
     private static checkNonGreedyDecision(source: Partial<LexerATNConfig>, target: ATNState): boolean {
-        return source.passedThroughNonGreedyDecision ||
-            (("nonGreedy" in target) && (target as DecisionState).nonGreedy);
+        if (source.passedThroughNonGreedyDecision) {
+            return true;
+        }
+
+        return target instanceof DecisionState && target.nonGreedy;
     }
 
     public override hashCode(): number {

@@ -22,6 +22,15 @@ export class RuleTagToken implements Token {
     /** The name of the parser rule associated with this rule tag. */
     public readonly ruleName: string;
 
+    /** The implementation for {@link RuleTagToken} always returns 0. */
+    public readonly line = 0;
+
+    /** The implementation for {@link RuleTagToken} always returns `null`. */
+    public readonly tokenSource: TokenSource | null = null;
+
+    /** The implementation for {@link RuleTagToken} always returns `null`. */
+    public readonly inputStream: CharStream | null = null;
+
     /**
      * The token type for the current token. This is the token type assigned to
      * the bypass alternative for the rule during ATN deserialization.
@@ -35,7 +44,7 @@ export class RuleTagToken implements Token {
      * @param ruleName The name of the parser rule this rule tag matches.
      * @param bypassTokenType The bypass token type assigned to the parser rule.
      *
-     * @throws IllegalArgumentException if `ruleName` is `null`
+     * @throws {IllegalArgumentException} if `ruleName` is `null`
      * or empty.
      */
     public constructor(ruleName: string, bypassTokenType: number);
@@ -48,10 +57,10 @@ export class RuleTagToken implements Token {
      * @param label The label associated with the rule tag, or `null` if
      * the rule tag is unlabeled.
      *
-     * @throws IllegalArgumentException if `ruleName` is `undefined` or empty.
+     * @throws {IllegalArgumentException} if `ruleName` is `undefined` or empty.
      */
     public constructor(ruleName: string, bypassTokenType: number, label: string | undefined);
-    public constructor(ruleName: string, bypassTokenType: number, label?: string | undefined) {
+    public constructor(ruleName: string, bypassTokenType: number, label?: string ) {
         this.ruleName = ruleName;
         this.bypassTokenType = bypassTokenType;
         this.label = label;
@@ -85,13 +94,6 @@ export class RuleTagToken implements Token {
     }
 
     /**
-     * The implementation for {@link RuleTagToken} always returns 0.
-     */
-    public get line(): number {
-        return 0;
-    }
-
-    /**
      * The implementation for {@link RuleTagToken} always returns -1.
      */
     public get column(): number {
@@ -117,20 +119,6 @@ export class RuleTagToken implements Token {
      */
     public get stop(): number {
         return -1;
-    }
-
-    /**
-     * The implementation for {@link RuleTagToken} always returns `null`.
-     */
-    public get tokenSource(): TokenSource | null {
-        return null;
-    }
-
-    /**
-     * The implementation for {@link RuleTagToken} always returns `null`.
-     */
-    public get inputStream(): CharStream | null {
-        return null;
     }
 
     /**

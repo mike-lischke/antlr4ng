@@ -141,8 +141,8 @@ export class ParserRuleContext implements ParseTree {
     }
 
     public getChild(i: number): ParseTree | null;
-    public getChild<T extends ParseTree>(i: number, type: new (...args: unknown[]) => T): T | null;
-    public getChild<T extends ParseTree>(i: number, type?: new (...args: unknown[]) => T): T | null {
+    public getChild<T extends ParseTree>(i: number, type: new (...args: never[]) => T): T | null;
+    public getChild<T extends ParseTree>(i: number, type?: new (...args: never[]) => T): T | null {
         if (i < 0 || i >= this.children.length) {
             return null;
         }
@@ -185,11 +185,11 @@ export class ParserRuleContext implements ParseTree {
     }
 
     public getTokens(ttype: number): TerminalNode[] {
-        const tokens = [];
+        const tokens: TerminalNode[] = [];
         for (const child of this.children) {
-            if ("symbol" in child) {
-                if ((child as TerminalNode).symbol.type === ttype) {
-                    tokens.push(child as TerminalNode);
+            if (child instanceof TerminalNode) {
+                if (child.symbol.type === ttype) {
+                    tokens.push(child);
                 }
             }
         }
@@ -198,14 +198,14 @@ export class ParserRuleContext implements ParseTree {
     }
 
     // XXX: base the child type selection on the rule index, not the class.
-    public getRuleContext<T extends ParserRuleContext, Args extends unknown[]>(index: number,
-        ctxType: new (...args: Args) => T): T | null {
+    public getRuleContext<T extends ParserRuleContext>(index: number,
+        ctxType: new (...args: never[]) => T): T | null {
         return this.getChild<T>(index, ctxType);
     }
 
     // XXX: base the child type selection on the rule index, not the class.
-    public getRuleContexts<T extends ParserRuleContext, Args extends unknown[]>(
-        ctxType: new (...args: Args) => T): T[] {
+    public getRuleContexts<T extends ParserRuleContext>(
+        ctxType: new (...args: never[]) => T): T[] {
         const contexts = [];
         for (const child of this.children) {
             if (child instanceof ctxType) {

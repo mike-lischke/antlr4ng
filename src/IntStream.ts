@@ -35,7 +35,7 @@ export interface IntStream {
      * filtering streams (e.g. {@link CommonTokenStream} which distinguishes
      * between "on-channel" and "off-channel" tokens).
      *
-     * @throws IllegalStateException if an attempt is made to consume the
+     * @throws {IllegalStateException} if an attempt is made to consume the
      * end of the stream (i.e. if `LA(1)==`{@link EOF} before calling
      * `consume`).
      */
@@ -70,7 +70,7 @@ export interface IntStream {
      * calls to {@link consume()} have occurred from the beginning of
      * the stream before calling this method.
      *
-     * @throws UnsupportedOperationException if the stream does not support
+     * @throws {UnsupportedOperationException} if the stream does not support
      * retrieving the value of the specified symbol
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
@@ -169,8 +169,8 @@ export interface IntStream {
      *
      * @param index The absolute index to seek to.
      *
-     * @throws IllegalArgumentException if `index` is less than 0
-     * @throws UnsupportedOperationException if the stream does not support
+     * @throws {IllegalArgumentException} if `index` is less than 0
+     * @throws {UnsupportedOperationException} if the stream does not support
      * seeking to the specified index
      */
     seek(index: number): void;
@@ -179,7 +179,7 @@ export interface IntStream {
      * Returns the total number of symbols in the stream, including a single EOF
      * symbol.
      *
-     * @throws UnsupportedOperationException if the size of the stream is
+     * @throws {UnsupportedOperationException} if the size of the stream is
      * unknown.
      */
     get size(): number;
@@ -198,7 +198,7 @@ export namespace IntStream {
      * reached.
      */
     // eslint-disable-next-line @typescript-eslint/naming-convention
-    export const EOF: number = -1;
+    export const EOF = -1;
 
     /**
      * The value returned by {@link IntStream.getSourceName} when the actual name of the

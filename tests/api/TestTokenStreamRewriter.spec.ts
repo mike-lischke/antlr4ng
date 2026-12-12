@@ -30,6 +30,15 @@ const createRewriter = <T extends Lexer>(lexerClass: new (input: CharStream) => 
     return new TokenStreamRewriter(tokens);
 };
 
+const getTokenStream = (rewriter: TokenStreamRewriter): CommonTokenStream => {
+    const stream = rewriter.getTokenStream();
+    if (!(stream instanceof CommonTokenStream)) {
+        throw new Error("Expected a CommonTokenStream.");
+    }
+
+    return stream;
+};
+
 describe("TestTokenStreamRewriter", () => {
     it("testInsertBeforeIndex0", () => {
         const tokens = createRewriter(T1, "abc");
@@ -84,7 +93,7 @@ describe("TestTokenStreamRewriter", () => {
         const tokens = createRewriter(T2, "x = 3 * 0;");
         tokens.replace(4, 8, "0");
 
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         stream.fill();
 
         // replace 3 * 0 with 0
@@ -114,7 +123,7 @@ describe("TestTokenStreamRewriter", () => {
 
         tokens.replace(4, 8, "0");
 
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         stream.fill();
 
         // replace 3 * 0 with 0
@@ -202,7 +211,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testInsertThenReplaceSameIndex", () => {
         const tokens = createRewriter(T1, "abc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
 
         tokens.insertBefore(0, "0");
         tokens.replaceSingle(0, "x");
@@ -271,7 +280,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testReplaceRangeThenInsertAtRightEdge", () => {
         const tokens = createRewriter(T1, "abcccba");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
 
         tokens.replace(2, 4, "x");
         tokens.insertBefore(4, "y");
@@ -319,7 +328,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testReplaceThenReplaceSuperset", () => {
         const tokens = createRewriter(T1, "abcccba");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(2, 4, "xyz");
         tokens.replace(3, 5, "foo");
         stream.fill();
@@ -343,7 +352,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testReplaceThenReplaceLowerIndexedSuperset", () => {
         const tokens = createRewriter(T1, "abcccba");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(2, 4, "xyz");
         tokens.replace(1, 3, "foo");
         stream.fill();
@@ -395,7 +404,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testCombineInsertOnLeftWithReplace", () => {
         const tokens = createRewriter(T1, "abc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(0, 2, "foo");
         tokens.insertBefore(0, "z");
         stream.fill();
@@ -408,7 +417,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testCombineInsertOnLeftWithDelete", () => {
         const tokens = createRewriter(T1, "abc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.delete(0, 2);
         tokens.insertBefore(0, "z");
         stream.fill();
@@ -434,7 +443,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testOverlappingReplace", () => {
         const tokens = createRewriter(T1, "abc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(1, 2, "foo");
         tokens.replace(0, 3, "bar");
         stream.fill();
@@ -447,7 +456,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testOverlappingReplace2", () => {
         const tokens = createRewriter(T1, "abcc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(0, 3, "bar");
         tokens.replace(1, 2, "foo");
         stream.fill();
@@ -471,7 +480,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testOverlappingReplace3", () => {
         const tokens = createRewriter(T1, "abcc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(1, 2, "foo");
         tokens.replace(0, 2, "bar");
         stream.fill();
@@ -484,7 +493,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testOverlappingReplace4", () => {
         const tokens = createRewriter(T1, "abcc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(1, 2, "foo");
         tokens.replace(1, 3, "bar");
         stream.fill();
@@ -497,7 +506,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testDropIdenticalReplace", () => {
         const tokens = createRewriter(T1, "abcc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.replace(1, 2, "foo");
         tokens.replace(1, 2, "foo");
         stream.fill();
@@ -510,7 +519,7 @@ describe("TestTokenStreamRewriter", () => {
 
     it("testDropPrevCoveredInsert", () => {
         const tokens = createRewriter(T1, "abc");
-        const stream = tokens.getTokenStream() as CommonTokenStream;
+        const stream = getTokenStream(tokens);
         tokens.insertBefore(1, "foo");
         tokens.replace(1, 2, "foo");
         stream.fill();

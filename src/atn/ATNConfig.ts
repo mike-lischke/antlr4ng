@@ -30,7 +30,7 @@ export class ATNConfig {
      * closure() tracks the depth of how far we dip into the outer context:
      * depth > 0.
      */
-    public reachesIntoOuterContext: boolean = false; // Not used in hash code.
+    public reachesIntoOuterContext = false; // Not used in hash code.
 
     public precedenceFilterSuppressed = false; // Not used in hash code.
 
@@ -80,7 +80,7 @@ export class ATNConfig {
 
     public static createWithSemanticContext(state: ATNState, c: ATNConfig,
         semanticContext?: SemanticContext | null): ATNConfig {
-        return new ATNConfig(c, state ?? c.state, c.context, semanticContext);
+        return new ATNConfig(c, state, c.context, semanticContext);
     }
 
     public hashCode(): number {

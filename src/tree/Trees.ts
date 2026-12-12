@@ -124,7 +124,9 @@ export class Trees {
 
         let p: ParseTree | null = u.parent;
         while (p !== null) {
-            if (t === p) { return true; }
+            if (t === p) {
+                return true; 
+            }
             p = p.parent;
         }
 
@@ -210,7 +212,7 @@ export class Trees {
     private static doFindAllNodes(t: ParseTree, index: number, findTokens: boolean, nodes: ParseTree[]): void {
         // check this node (the root) first
         if (findTokens && (t instanceof TerminalNode)) {
-            if (t.symbol?.type === index) {
+            if (t.symbol.type === index) {
                 nodes.push(t);
             }
         } else if (!findTokens && (t instanceof ParserRuleContext)) {

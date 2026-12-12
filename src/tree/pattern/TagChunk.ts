@@ -30,7 +30,7 @@ export class TagChunk extends Chunk {
      * @param tag The tag, which should be the name of a parser rule or token
      * type.
      *
-     * @throws IllegalArgumentException if `tag` is `null` or
+     * @throws {IllegalArgumentException} if `tag` is `null` or
      * empty.
      */
     public constructor(tag?: string);
@@ -43,7 +43,7 @@ export class TagChunk extends Chunk {
      * @param tag The tag, which should be the name of a parser rule or token
      * type.
      *
-     * @throws IllegalArgumentException if `tag` is `null` or
+     * @throws {IllegalArgumentException} if `tag` is `null` or
      * empty.
      */
     public constructor(label: string | undefined, tag: string);

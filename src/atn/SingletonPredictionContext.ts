@@ -9,6 +9,7 @@ import { PredictionContext } from "./PredictionContext.js";
 export class SingletonPredictionContext extends PredictionContext {
     public readonly parent: PredictionContext | null;
     public readonly returnState: number;
+    public readonly length = 1;
 
     public constructor(parent: PredictionContext | undefined, returnState: number) {
         super(parent
@@ -63,10 +64,6 @@ export class SingletonPredictionContext extends PredictionContext {
         } else {
             return "" + this.returnState + " " + up;
         }
-    }
-
-    public get length(): number {
-        return 1;
     }
 
 }

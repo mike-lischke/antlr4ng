@@ -28,13 +28,14 @@ export class ParseTreeWalker {
             listener.visitErrorNode(t);
         } else if (t instanceof TerminalNode) {
             listener.visitTerminal(t);
-        } else {
-            const r = t as ParserRuleContext;
-            this.enterRule(listener, r);
+        } else if (t instanceof ParserRuleContext) {
+            this.enterRule(listener, t);
             for (let i = 0; i < t.getChildCount(); i++) {
                 this.walk(listener, t.getChild(i)!);
             }
-            this.exitRule(listener, r);
+            this.exitRule(listener, t);
+        } else {
+            throw new Error("Cannot walk an unknown parse tree node.");
         }
     }
 

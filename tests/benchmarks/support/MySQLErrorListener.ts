@@ -21,9 +21,6 @@
  * 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
  */
 
-/* eslint-disable max-classes-per-file */
-/* eslint-disable no-underscore-dangle */
-
 // cspell: disable
 
 import { MySQLParser } from "../generated/MySQLParser.js";
@@ -34,16 +31,16 @@ import {
     ATNSimulator, BaseErrorListener, FailedPredicateException, InputMismatchException, IntervalSet, Lexer,
     LexerNoViableAltException, NoViableAltException, Parser, RecognitionException, Recognizer, Token, Vocabulary,
 } from "antlr4ng";
-import type { MySQLBaseLexer } from "./MySQLBaseLexer.js";
+import { MySQLBaseLexer } from "./MySQLBaseLexer.js";
 
 export class MySQLErrorListener extends BaseErrorListener {
 
-    private static simpleRules: Set<number> = new Set([
+    private static simpleRules = new Set<number>([
         MySQLParser.RULE_identifier,
         MySQLParser.RULE_qualifiedIdentifier,
     ]);
 
-    private static objectNames: Map<number, string> = new Map([
+    private static objectNames = new Map<number, string>([
         [MySQLParser.RULE_columnName, "column"],
         [MySQLParser.RULE_columnRef, "column"],
         [MySQLParser.RULE_columnInternalRef, "column"],
@@ -94,11 +91,20 @@ export class MySQLErrorListener extends BaseErrorListener {
 
         // If not undefined then offendingSymbol is of type Token.
         if (offendingSymbol) {
+            if (!(recognizer instanceof Parser)) {
+                return;
+            }
+
             // Need to clone the symbol to avoid releasing the original token prematurely.
             let token = offendingSymbol as unknown as Token;
 
-            const parser = recognizer as Parser;
-            const lexer = parser.inputStream.tokenSource as MySQLBaseLexer;
+            const tokenSource = recognizer.inputStream.tokenSource;
+            if (!(tokenSource instanceof MySQLBaseLexer)) {
+                return;
+            }
+
+            const parser = recognizer;
+            const lexer = tokenSource;
             const isEof = token.type === Token.EOF;
             if (isEof) {
                 token = parser.tokenStream.get(token.tokenIndex - 1);
@@ -133,7 +139,7 @@ export class MySQLErrorListener extends BaseErrorListener {
             // Try to find the expected input by examining the current parser context and
             // the expected interval set. The latter often lists useless keywords, especially if they are allowed
             // as identifiers.
-            let expectedText = "";
+            let expectedText: string;
 
             // Walk up from generic rules to reach something that gives us more context, if needed.
             let context = parser.context;
@@ -278,7 +284,11 @@ export class MySQLErrorListener extends BaseErrorListener {
         } else {
             // No offending symbol, which indicates this is a lexer error.
             if (e instanceof LexerNoViableAltException) {
-                const lexer = recognizer as Lexer;
+                if (!(recognizer instanceof Lexer)) {
+                    return;
+                }
+
+                const lexer = recognizer;
                 const input = lexer.inputStream;
                 let text = lexer.getErrorDisplay(input.getTextFromRange(lexer.tokenStartCharIndex, input.index));
                 if (text === "") {

@@ -12,13 +12,13 @@ import { Lexer } from "../Lexer.js";
 import { MurmurHash } from "../utils/MurmurHash.js";
 
 /**
- * Implements the `mode` lexer action by calling {@link Lexer//mode} with
+ * Implements the `mode` lexer action by calling {@link Lexer.mode} with
  * the assigned mode
  */
 export class LexerModeAction implements LexerAction {
     public readonly mode: number;
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     private cachedHashCode: number | undefined;
 

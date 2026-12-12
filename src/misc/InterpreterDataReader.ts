@@ -60,62 +60,62 @@ export class InterpreterDataReader {
             throw new Error("Unexpected data entry");
         }
 
-        do {
+        for (; ;) {
             line = lines[index++];
             if (line.length === 0) {
                 break;
             }
             literalNames.push(line === "null" ? null : line);
-        } while (true);
+        }
 
         line = lines[index++];
         if (line !== "token symbolic names:") {
             throw new Error("Unexpected data entry");
         }
 
-        do {
+        for (; ;) {
             line = lines[index++];
             if (line.length === 0) {
                 break;
             }
             symbolicNames.push(line === "null" ? null : line);
-        } while (true);
+        }
 
         line = lines[index++];
         if (line !== "rule names:") {
             throw new Error("Unexpected data entry");
         }
 
-        do {
+        for (; ;) {
             line = lines[index++];
             if (line.length === 0) {
                 break;
             }
             ruleNames.push(line);
-        } while (true);
+        }
 
         line = lines[index++];
         if (line === "channel names:") { // Additional lexer data.
-            do {
+            for (; ;) {
                 line = lines[index++];
                 if (line.length === 0) {
                     break;
                 }
                 channels.push(line);
-            } while (true);
+            }
 
             line = lines[index++];
             if (line !== "mode names:") {
                 throw new Error("Unexpected data entry");
             }
 
-            do {
+            for (; ;) {
                 line = lines[index++];
                 if (line.length === 0) {
                     break;
                 }
                 modes.push(line);
-            } while (true);
+            }
         }
 
         line = lines[index++];
@@ -123,7 +123,7 @@ export class InterpreterDataReader {
             throw new Error("Unexpected data entry");
         }
 
-        line = lines[index++];
+        line = lines[index];
         const elements = line.split(",");
         let value;
 

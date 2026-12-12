@@ -11,11 +11,12 @@ export interface IComparable {
 }
 
 export const isComparable = (candidate: unknown): candidate is IComparable => {
-    return typeof (candidate as IComparable).equals === "function";
+    return typeof candidate === "object" && candidate !== null && "equals" in candidate
+        && typeof candidate.equals === "function";
 };
 
-const valueToString = (v: null | string): string => {
-    return v === null ? "null" : v;
+const valueToString = (v: unknown): string => {
+    return v === null ? "null" : String(v);
 };
 
 /**

@@ -11,7 +11,7 @@ import { LexerAction } from "./LexerAction.js";
 import { Lexer } from "../Lexer.js";
 
 /**
- * Implements the `more` lexer action by calling {@link Lexer//more}.
+ * Implements the `more` lexer action by calling {@link Lexer.more}.
  *
  * The `more` command does not have any parameters, so this action is
  * implemented as a singleton instance exposed by {@link instance}.
@@ -19,7 +19,7 @@ import { Lexer } from "../Lexer.js";
 export class LexerMoreAction implements LexerAction {
     public static readonly instance = new LexerMoreAction();
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     public constructor() {
         this.actionType = LexerActionType.MORE;

@@ -49,13 +49,13 @@ export class UnbufferedTokenStream implements TokenStream {
     /**
      * This is the `LT(-1)` token for the current position.
      */
-    protected lastToken: Token;
+    protected lastToken!: Token;
 
     /**
      * When `numMarkers > 0`, this is the `LT(-1)` token for the
      * first token in {@link #tokens}. Otherwise, this is `null`.
      */
-    protected lastTokenBufferStart: Token;
+    protected lastTokenBufferStart!: Token;
 
     /**
      * Absolute token index. It's the index of the token about to be read via

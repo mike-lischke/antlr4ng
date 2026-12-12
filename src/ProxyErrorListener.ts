@@ -5,6 +5,7 @@
  */
 
 import { BaseErrorListener } from "./BaseErrorListener.js";
+import type { ANTLRErrorListener } from "./ANTLRErrorListener.js";
 import { Parser } from "./Parser.js";
 import { RecognitionException } from "./RecognitionException.js";
 import { Recognizer } from "./Recognizer.js";
@@ -15,7 +16,7 @@ import { DFA } from "./dfa/DFA.js";
 import { BitSet } from "./misc/BitSet.js";
 
 export class ProxyErrorListener extends BaseErrorListener {
-    public constructor(private delegates: BaseErrorListener[]) {
+    public constructor(private delegates: ANTLRErrorListener[]) {
         super();
 
         return this;

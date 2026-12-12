@@ -67,7 +67,7 @@ export interface TokenStream extends IntStream {
      * @returns The text of all tokens within the specified interval in this
      * stream.
      *
-     * @throws NullPointerException if `interval` is `null`
+     * @throws {NullPointerException} if `interval` is `null`
      */
     getTextFromInterval(interval: Interval): string;
 
@@ -132,7 +132,7 @@ export interface TokenStream extends IntStream {
      * @returns The text of all tokens lying between the specified `start`
      * and `stop` tokens.
      *
-     * @throws UnsupportedOperationException if this stream does not support
+     * @throws {UnsupportedOperationException} if this stream does not support
      * this method for the specified tokens
      */
     getTextFromRange(start: Token | null, stop: Token | null): string;

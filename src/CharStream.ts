@@ -97,6 +97,7 @@ export class CharStreamImpl implements CharStream {
     }
 
     public release(_marker: number): void {
+        // Nothing to release; the entire input is buffered.
     }
 
     /**

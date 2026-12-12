@@ -17,5 +17,5 @@ import { PlusLoopbackState } from "./PlusLoopbackState.js";
 export class PlusBlockStartState extends BlockStartState {
     public static override readonly stateType = ATNState.PLUS_BLOCK_START;
 
-    public loopBackState: PlusLoopbackState;
+    public loopBackState!: PlusLoopbackState;
 }

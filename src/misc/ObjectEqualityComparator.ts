@@ -14,7 +14,7 @@ import { EqualityComparator } from "./EqualityComparator.js";
 export class ObjectEqualityComparator implements EqualityComparator<IComparable> {
     public static readonly instance: ObjectEqualityComparator = new ObjectEqualityComparator();
 
-    public hashCode(obj: IComparable): number {
+    public hashCode(obj: IComparable | null): number {
         if (obj == null) {
             return 0;
         }
@@ -22,7 +22,7 @@ export class ObjectEqualityComparator implements EqualityComparator<IComparable>
         return obj.hashCode();
     }
 
-    public equals(a: IComparable, b: IComparable): boolean {
+    public equals(a: IComparable | null, b: IComparable | null): boolean {
         if (a == null) {
             return b == null;
         }

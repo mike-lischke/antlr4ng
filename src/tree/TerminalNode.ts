@@ -30,9 +30,6 @@ export class TerminalNode implements ParseTree {
     }
 
     public getSourceInterval(): Interval {
-        if (this.symbol === null) {
-            return Interval.INVALID_INTERVAL;
-        }
         const tokenIndex = this.symbol.tokenIndex;
 
         return new Interval(tokenIndex, tokenIndex);
@@ -47,14 +44,14 @@ export class TerminalNode implements ParseTree {
     }
 
     public getText(): string {
-        return this.symbol?.text ?? "";
+        return this.symbol.text ?? "";
     }
 
     public toString(): string {
-        if (this.symbol?.type === Token.EOF) {
+        if (this.symbol.type === Token.EOF) {
             return "<EOF>";
         } else {
-            return this.symbol?.text ?? "";
+            return this.symbol.text ?? "";
         }
     }
 

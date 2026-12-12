@@ -25,7 +25,7 @@ export abstract class Recognizer<ATNInterpreter extends ATNSimulator> {
     private static tokenTypeMapCache = new Map<Vocabulary, Map<string, number>>();
     private static ruleIndexMapCache = new Map<string[], Map<string, number>>();
 
-    public interpreter: ATNInterpreter;
+    public interpreter!: ATNInterpreter;
 
     private listeners: ANTLRErrorListener[] = [ConsoleErrorListener.instance];
     private stateNumber = -1;

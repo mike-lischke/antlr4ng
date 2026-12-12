@@ -10,9 +10,9 @@ import { SingletonPredictionContext } from "./SingletonPredictionContext.js";
 
 export const createSingletonPredictionContext = (parent: PredictionContext | undefined,
     returnState: number): SingletonPredictionContext => {
-    if (returnState === PredictionContext.EMPTY_RETURN_STATE && parent === null) {
+    if (returnState === PredictionContext.EMPTY_RETURN_STATE && parent === undefined) {
         // someone can pass in the bits of an array ctx that mean $
-        return EmptyPredictionContext.instance as SingletonPredictionContext;
+        return EmptyPredictionContext.instance;
     } else {
         return new SingletonPredictionContext(parent, returnState);
     }

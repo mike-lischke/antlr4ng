@@ -20,8 +20,7 @@
  * along with this program; if not, write to the Free Software Foundation, Inc.,
  * 51 Franklin St, Fifth Floor, Boston, MA 02110-1301 USA
  */
-
-/* eslint-disable no-underscore-dangle */
+ 
 /* cspell: ignore ULONGLONG, MULT, MAXDB */
 
 import { Lexer, Token } from "antlr4ng";
@@ -50,11 +49,11 @@ export abstract class MySQLBaseLexer extends Lexer implements IMySQLRecognizerCo
     /** Enable Multi Language Extension support. */
     public supportMle = true;
 
-    public charSets: Set<string> = new Set(); // Used to check repertoires.
+    public charSets = new Set<string>(); // Used to check repertoires.
     protected inVersionComment = false;
 
     private pendingTokens: Token[] = [];
-    private symbols: Map<string, number> = new Map(); // A list of all defined symbols for lookup.
+    private symbols = new Map<string, number>(); // A list of all defined symbols for lookup.
 
     /**
      * Determines if the given type is a relational operator.

@@ -117,7 +117,13 @@ While antlr4ng has no runtime dependencies (no 3rd party libs are used at runtim
 npm i
 ```
 
-in the root folder of the repo. Once this has completed successfully you should be able to use any of the NPM scripts in the project. For example, to generate a release build without source maps run:
+in the root folder of the repo. The development tooling requires Node.js 24.15 or newer (or Node.js 26+); CI runs the build and tests on Node.js 24 and 26. Once the installation has completed successfully you should be able to use any of the NPM scripts in the project. For example, to type check the sources with the native TypeScript compiler (TypeScript 7 preview) run:
+
+```bash
+npm run check
+```
+
+and to generate a release build without source maps run:
 
 ```bash
 npm run build

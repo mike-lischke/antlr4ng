@@ -3,8 +3,6 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-/* eslint-disable @typescript-eslint/no-unused-vars */
-
 import { ANTLRErrorListener } from "./ANTLRErrorListener.js";
 
 import { Parser } from "./Parser.js";
@@ -24,17 +22,21 @@ import { BitSet } from "./misc/BitSet.js";
 export class BaseErrorListener implements ANTLRErrorListener {
     public syntaxError<S extends Token, T extends ATNSimulator>(recognizer: Recognizer<T>, offendingSymbol: S | null,
         line: number, column: number, msg: string, e: RecognitionException | null): void {
+        // The default implementation does nothing.
     }
 
     public reportAmbiguity(recognizer: Parser, dfa: DFA, startIndex: number, stopIndex: number, exact: boolean,
         ambigAlts: BitSet | undefined, configs: ATNConfigSet): void {
+        // The default implementation does nothing.
     }
 
     public reportAttemptingFullContext(recognizer: Parser, dfa: DFA, startIndex: number, stopIndex: number,
         conflictingAlts: BitSet | undefined, configs: ATNConfigSet): void {
+        // The default implementation does nothing.
     }
 
     public reportContextSensitivity(recognizer: Parser, dfa: DFA, startIndex: number, stopIndex: number,
         prediction: number, configs: ATNConfigSet): void {
+        // The default implementation does nothing.
     }
 }

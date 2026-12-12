@@ -6,7 +6,7 @@
 
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { CharStream, CommonTokenStream, ParserRuleContext, XPath, type ParseTree, type TerminalNode } from "antlr4ng";
+import { CharStream, CommonTokenStream, ParserRuleContext, TerminalNode, XPath, type ParseTree } from "antlr4ng";
 
 import { ExprLexer } from "../generated/ExprLexer.js";
 import { ExprParser } from "../generated/ExprParser.js";
@@ -79,9 +79,8 @@ describe("XPath", () => {
                 if (t instanceof ParserRuleContext) {
                     const r = t;
                     ruleNames.push(parser.ruleNames[r.ruleIndex]);
-                } else {
-                    const token = t as TerminalNode;
-                    ruleNames.push(token.getText());
+                } else if (t instanceof TerminalNode) {
+                    ruleNames.push(t.getText());
                 }
             }
 

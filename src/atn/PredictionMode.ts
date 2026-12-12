@@ -192,7 +192,7 @@ export class PredictionMode {
      *`(s, 1, x, {`), (s, 1, x', {p}), (s, 2, x'', {})}
      *
      *If the configuration set has predicates (as indicated by
-     *{@link ATNConfigSet//hasSemanticContext}), this algorithm makes a copy of
+     *{@link ATNConfigSet.hasSemanticContext}), this algorithm makes a copy of
      *the configurations to strip out all of the predicates so that a standard
      *{@link ATNConfigSet} will merge everything ignoring predicates.
      */
@@ -386,7 +386,7 @@ export class PredictionMode {
      *
      * @param altSets a collection of alternative subsets
      * @returns `true` if every {@link BitSet} in `altSets` has
-     * {@link BitSet//cardinality cardinality} > 1, otherwise `false`
+     * {@link BitSet.cardinality cardinality} > 1, otherwise `false`
      */
     public static allSubsetsConflict(altSets: BitSet[]): boolean {
         return !PredictionMode.hasNonConflictingAltSet(altSets);
@@ -398,7 +398,7 @@ export class PredictionMode {
      *
      * @param altSets a collection of alternative subsets
      * @returns `true` if `altSets` contains a {@link BitSet} with
-     * {@link BitSet//cardinality cardinality} 1, otherwise `false`
+     * {@link BitSet.cardinality cardinality} 1, otherwise `false`
      */
     public static hasNonConflictingAltSet(altSets: BitSet[]): boolean {
         for (const alts of altSets) {
@@ -416,7 +416,7 @@ export class PredictionMode {
      *
      * @param altSets a collection of alternative subsets
      * @returns `true` if `altSets` contains a {@link BitSet} with
-     * {@link BitSet//cardinality cardinality} > 1, otherwise `false`
+     * {@link BitSet.cardinality cardinality} > 1, otherwise `false`
      */
     public static hasConflictingAltSet(altSets: BitSet[]): boolean {
         for (const alts of altSets) {

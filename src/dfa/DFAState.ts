@@ -4,7 +4,7 @@
  * can be found in the LICENSE.txt file in the project root.
  */
 
-import type { ATNConfigSet } from "../atn/ATNConfigSet.js";
+import { ATNConfigSet } from "../atn/ATNConfigSet.js";
 import { LexerActionExecutor } from "../atn/LexerActionExecutor.js";
 import { arrayToString } from "../utils/helpers.js";
 import type { PredPrediction } from "./PredPrediction.js";
@@ -35,14 +35,14 @@ import type { PredPrediction } from "./PredPrediction.js";
  * meaning that state was reached via a different set of rule invocations.
  */
 export class DFAState {
-    public stateNumber: number = -1;
+    public stateNumber = -1;
 
-    public readonly configs: ATNConfigSet;
+    public readonly configs!: ATNConfigSet;
 
     /**
      * `edges[symbol]` points to target of symbol. Shift up by 1 so (-1) {@link Token.EOF} maps to `edges[0]`.
      */
-    public edges: DFAState[] = [];
+    public edges: Array<DFAState | undefined> = [];
 
     public isAcceptState = false;
 
@@ -75,9 +75,7 @@ export class DFAState {
     public predicates: PredPrediction[] | null = null;
 
     private constructor(configs?: ATNConfigSet) {
-        if (configs) {
-            this.configs = configs;
-        }
+        this.configs = configs ?? new ATNConfigSet();
     }
 
     public static fromState(stateNumber: number): DFAState {
@@ -137,7 +135,7 @@ export class DFAState {
         let buf = "";
         buf += this.stateNumber;
         buf += ":";
-        buf += this.configs ? this.configs.toString() : "";
+        buf += this.configs.toString();
         if (this.isAcceptState) {
             buf += "=>";
             if (this.predicates) {
@@ -147,6 +145,6 @@ export class DFAState {
             }
         }
 
-        return buf.toString();
+        return buf;
     };
 }

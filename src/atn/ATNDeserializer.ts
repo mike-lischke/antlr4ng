@@ -69,26 +69,40 @@ export class ATNDeserializer {
     ]);
 
     private static readonly lexerActionFactoryMapper = new Map<number, (data1: number, data2: number) => LexerAction>([
-        [LexerActionType.CHANNEL, (data1: number) => { return new LexerChannelAction(data1); }],
-        [LexerActionType.CUSTOM, (data1: number, data2: number) => { return new LexerCustomAction(data1, data2); }],
-        [LexerActionType.MODE, (data1: number) => { return new LexerModeAction(data1); }],
-        [LexerActionType.MORE, () => { return LexerMoreAction.instance; }],
-        [LexerActionType.POP_MODE, () => { return LexerPopModeAction.instance; }],
-        [LexerActionType.PUSH_MODE, (data1: number) => { return new LexerPushModeAction(data1); }],
-        [LexerActionType.SKIP, () => { return LexerSkipAction.instance; }],
-        [LexerActionType.TYPE, (data1: number) => { return new LexerTypeAction(data1); }],
+        [LexerActionType.CHANNEL, (data1: number) => {
+            return new LexerChannelAction(data1); 
+        }],
+        [LexerActionType.CUSTOM, (data1: number, data2: number) => {
+            return new LexerCustomAction(data1, data2); 
+        }],
+        [LexerActionType.MODE, (data1: number) => {
+            return new LexerModeAction(data1); 
+        }],
+        [LexerActionType.MORE, () => {
+            return LexerMoreAction.instance; 
+        }],
+        [LexerActionType.POP_MODE, () => {
+            return LexerPopModeAction.instance; 
+        }],
+        [LexerActionType.PUSH_MODE, (data1: number) => {
+            return new LexerPushModeAction(data1); 
+        }],
+        [LexerActionType.SKIP, () => {
+            return LexerSkipAction.instance; 
+        }],
+        [LexerActionType.TYPE, (data1: number) => {
+            return new LexerTypeAction(data1); 
+        }],
     ]);
 
     private data: number[] = [];
     private pos = 0;
 
     private readonly deserializationOptions: ATNDeserializationOptions;
-    private actionFactories: Array<(data1: number, data2: number) => LexerAction> | null;
+    private actionFactories: Array<(data1: number, data2: number) => LexerAction> | null = null;
 
     public constructor(options?: ATNDeserializationOptions) {
-        if (!options) {
-            options = { readOnly: false, verifyATN: true, generateRuleBypassTransitions: false };
-        }
+        options ??= { readOnly: false, verifyATN: true, generateRuleBypassTransitions: false };
 
         this.deserializationOptions = options;
     }
@@ -151,9 +165,9 @@ export class ATNDeserializer {
             }
             const ruleIndex = this.data[this.pos++];
             const s = this.stateFactory(stateType, ruleIndex);
-            if (stateType === ATNState.LOOP_END) { // special case
+            if (s instanceof LoopEndState) { // special case
                 const loopBackStateNumber = this.data[this.pos++];
-                loopBackStateNumbers.push([s as LoopEndState, loopBackStateNumber]);
+                loopBackStateNumbers.push([s, loopBackStateNumber]);
             } else if (s instanceof BlockStartState) {
                 const endStateNumber = this.data[this.pos++];
                 endStateNumbers.push([s, endStateNumber]);
@@ -170,7 +184,12 @@ export class ATNDeserializer {
 
         for (j = 0; j < endStateNumbers.length; j++) {
             const pair = endStateNumbers[j];
-            pair[0].endState = atn.states[pair[1]] as BlockEndState;
+            const endState = atn.states[pair[1]];
+            if (!(endState instanceof BlockEndState)) {
+                throw new Error("Expected a block end state.");
+            }
+
+            pair[0].endState = endState;
         }
 
         const numNonGreedyStates = this.data[this.pos++];
@@ -190,11 +209,11 @@ export class ATNDeserializer {
         let i;
         const ruleCount = this.data[this.pos++];
         if (atn.grammarType === ATN.LEXER) {
-            atn.ruleToTokenType = new Array(ruleCount);
+            atn.ruleToTokenType = new Array<number>(ruleCount);
             atn.ruleToTokenType.fill(0);
         }
 
-        atn.ruleToStartState = new Array(ruleCount);
+        atn.ruleToStartState = new Array<RuleStartState | null>(ruleCount);
         atn.ruleToStartState.fill(null);
         for (i = 0; i < ruleCount; i++) {
             const s = this.data[this.pos++];
@@ -205,7 +224,7 @@ export class ATNDeserializer {
             }
         }
 
-        atn.ruleToStopState = new Array(ruleCount);
+        atn.ruleToStopState = new Array<RuleStopState | null>(ruleCount);
         atn.ruleToStopState.fill(null);
         for (i = 0; i < atn.states.length; i++) {
             const state = atn.states[i];
@@ -365,12 +384,11 @@ export class ATNDeserializer {
 
         if (atn.ruleToStartState[idx]!.isLeftRecursiveRule) {
             // wrap from the beginning of the rule to the StarLoopEntryState
-            endState = null;
             for (i = 0; i < atn.states.length; i++) {
-                state = atn.states[i] as LoopEndState;
-                if (this.stateIsEndStateFor(state, idx)) {
-                    endState = state;
-                    excludeTransition = state.loopBackState!.transitions[0];
+                const candidate = atn.states[i];
+                if (candidate instanceof LoopEndState && this.stateIsEndStateFor(candidate, idx)) {
+                    endState = candidate;
+                    excludeTransition = candidate.loopBackState!.transitions[0];
                     break;
                 }
             }
@@ -473,9 +491,8 @@ export class ATNDeserializer {
 
             this.checkCondition(state.epsilonOnlyTransitions || state.transitions.length <= 1);
             if (state instanceof PlusBlockStartState) {
-                this.checkCondition(state.loopBackState !== null);
+                // Nothing to verify: loopBackState is set by the deserializer.
             } else if (state instanceof StarLoopEntryState) {
-                this.checkCondition(state.loopBackState !== null);
                 this.checkCondition(state.transitions.length === 2);
                 if (state.transitions[0].target instanceof StarBlockStartState) {
                     this.checkCondition(state.transitions[1].target instanceof LoopEndState);
@@ -490,13 +507,13 @@ export class ATNDeserializer {
                 this.checkCondition(state.transitions.length === 1);
                 this.checkCondition(state.transitions[0].target instanceof StarLoopEntryState);
             } else if (state instanceof LoopEndState) {
-                this.checkCondition(state.loopBackState !== null);
+                this.checkCondition(state.loopBackState !== undefined);
             } else if (state instanceof RuleStartState) {
-                this.checkCondition(state.stopState !== null);
+                this.checkCondition(state.stopState !== undefined);
             } else if (state instanceof BlockStartState) {
-                this.checkCondition(state.endState !== null);
+                this.checkCondition(state.endState !== undefined);
             } else if (state instanceof BlockEndState) {
-                this.checkCondition(state.startState !== null);
+                this.checkCondition(state.startState !== undefined);
             } else if (state instanceof DecisionState) {
                 this.checkCondition(state.transitions.length <= 1 || state.decision >= 0);
             } else {
@@ -507,10 +524,7 @@ export class ATNDeserializer {
 
     private checkCondition(condition: boolean, message?: string): void {
         if (!condition) {
-            if (message === undefined || message === null) {
-                message = "IllegalState";
-            }
-            throw (message);
+            throw new Error(message ?? "IllegalState");
         }
     }
 

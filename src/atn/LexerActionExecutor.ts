@@ -15,7 +15,7 @@ import { MurmurHash } from "../utils/MurmurHash.js";
 export class LexerActionExecutor implements LexerAction {
     public readonly lexerActions: LexerAction[];
     public readonly actionType: number;
-    public isPositionDependent: boolean = false;
+    public isPositionDependent = false;
 
     private cachedHashCode: number | undefined;
 
@@ -65,7 +65,7 @@ export class LexerActionExecutor implements LexerAction {
      * for position-dependent lexer actions.
      *
      * Normally, when the executor encounters lexer actions where
-     * {@link LexerAction//isPositionDependent} returns `true`, it calls
+     * {@link LexerAction.isPositionDependent} returns `true`, it calls
      * {@link IntStream.seek} on the input {@link CharStream} to set the input
      * position to the *end* of the current token. This behavior provides
      * for efficient DFA representation of lexer actions which appear at the end
@@ -94,9 +94,7 @@ export class LexerActionExecutor implements LexerAction {
         for (let i = 0; i < this.lexerActions.length; i++) {
             if (this.lexerActions[i].isPositionDependent &&
                 !(this.lexerActions[i] instanceof LexerIndexedCustomAction)) {
-                if (updatedLexerActions === null) {
-                    updatedLexerActions = this.lexerActions.concat([]);
-                }
+                updatedLexerActions ??= this.lexerActions.concat([]);
                 updatedLexerActions[i] = new LexerIndexedCustomAction(offset,
                     this.lexerActions[i]);
             }
@@ -180,7 +178,9 @@ export class LexerActionExecutor implements LexerAction {
             return false;
         }
 
-        return this.lexerActions.every((action, index) => { return action.equals(other.lexerActions[index]); });
+        return this.lexerActions.every((action, index) => {
+            return action.equals(other.lexerActions[index]); 
+        });
     }
 
 }

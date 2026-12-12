@@ -26,9 +26,9 @@ export class ATNState implements IComparable {
 
     public static readonly stateType: number = ATNState.INVALID_STATE_NUMBER;
 
-    public stateNumber: number = 0;
-    public ruleIndex: number = 0; // at runtime, we don't have Rule objects
-    public epsilonOnlyTransitions: boolean = false;
+    public stateNumber = 0;
+    public ruleIndex = 0; // at runtime, we don't have Rule objects
+    public epsilonOnlyTransitions = false;
 
     /** Used to cache lookahead during parsing, not used during construction */
     public nextTokenWithinRule?: IntervalSet;
