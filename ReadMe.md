@@ -172,20 +172,22 @@ This suite consists of 809 tests and runs in about a second with a warm Vitest t
 
 The MySQL grammar is one of the largest and most complex grammars you can find for ANTLR4, which makes it a good test case for parser testing. The cross-runtime comparison is maintained in the [antlr4-runtime-benchmarks](https://github.com/mike-lischke/antlr4-runtime-benchmarks) repository, together with the grammars, generated recognizers and runners of all targets, the full methodology, the cold runs and the lexing/parsing split per fixture.
 
-All times are in milliseconds and cover a warm run over the three input files: each runtime parses the fixtures five times and the two slowest passes are dropped. The values were taken on 2026-12-12 with an Apple M4 Max (36 GB RAM, macOS 27.2.1) and antlr4ng 3.0.16:
+All times are in milliseconds and cover a warm run over the three input files: each runtime parses the fixtures five times and the two slowest passes are dropped. The values were taken on 2026-12-13 with an Apple M4 Max (36 GB RAM, macOS 27.2.1) and antlr4ng 3.1.0:
 
 |Runtime|Version|statements.txt|bitrix_queries_cut.sql|sakila-data.sql|Total|
 |:---|---:|---:|---:|---:|---:|
-|antlr4-cpp|4.13.2|53|29|2120|**2202**|
-|antlr4wasm|4.13.2 \*|72|37|2329|**2438**|
-|antlr4ng|3.0.16|113|60|4304|**4477**|
-|antlr4|4.13.2|145|70|6701|**6916**|
-|antlr4ts|0.5.0-alpha.4|166|85|6917|**7168**|
+|antlr4-cpp|4.13.2|52|29|2094|**2175**|
+|antlr4wasm|4.13.2 \*|73|37|2306|**2416**|
+|antlr4ng|3.1.0|121|65|4597|**4783**|
+|antlr4|4.13.2|168|84|7640|**7892**|
+|antlr4ts|0.5.0-alpha.4|183|100|7343|**7626**|
 |antlr-rust|0.12.0 \*|81|62|1831|**1974**|
 
 ![MySQL parser benchmarks](docs/charts/mysql.svg)
 
-antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 22% less time than `antlr4` (the next fastest JS/TS runtime) for the query collection, 14% less for the Bitrix queries and 36% less for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs about half the time of antlr4ng.
+antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 34–37% less time than `antlr4ts` (the next fastest JS/TS runtime) across the three fixtures, and about 40% less than `antlr4` for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs less than half the time of antlr4ng.
+
+Note on the measurement method: with 3.1.0 the benchmark repository switched its TypeScript runners from `ts-node` (tsc) to `tsx` (esbuild). That changes the measured times, and not uniformly. It was verified against the same sources compiled with tsc: antlr4ng stays within about 2%, `antlr4` measures 7–15% slower, and the `antlr4ts` constant-folding parse time doubles (43 ms with tsc, 195 ms with esbuild), while the lexing times are unaffected. The loader only transforms the TypeScript sources, so the difference must come from how the generated recognizers and the runtime code behave after the esbuild transform. Until that is understood, compare these numbers with earlier tables with care.
 
 \* antlr4wasm is the C++ target compiled to WebAssembly with Emscripten, not a separate runtime. The antlr-rust target still runs on runtime version 0.12.0, because the current release moved to a new semantic hook API that the benchmark has not been ported to yet.
 
@@ -218,7 +220,7 @@ The runner parses all three files once with a cold DFA and then in five warm pas
 |sakila-data.sql|4785|4108|692|4800|
 |**Total**|**6499**|**4209**|**761**|**4970**|
 
-The warm values are in the same range as the antlr4ng row of the cross-runtime table; the remaining difference comes from the runtime version measured there, the machine load and the Node.js version. This table is refreshed with every release.
+The warm values are in the same range as the antlr4ng row of the cross-runtime table; both runs use `tsx`, so the remaining difference comes from the machine load and the Node.js version. This table is refreshed with every release.
 
 ### Lexer Speed Test
 
