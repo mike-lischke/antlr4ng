@@ -133,7 +133,7 @@ which will create the `dist/` folder and store the bundled sources for CommonJS 
 
 ## Tests and Benchmarks
 
-This runtime is monitored for performance regressions. The times below were taken on a Mac Studio M1 Max with 32GB RAM (Sequoia 15.3.1).
+This runtime is monitored for performance regressions. The comparison with the other ANTLR4 runtimes is maintained in the [antlr4-runtime-benchmarks](https://github.com/mike-lischke/antlr4-runtime-benchmarks) repository, which measures the same grammar with the same input files for every runtime. The results of the local benchmark run in this repository are refreshed with every release.
 
 ### Running the Tests
 
@@ -160,42 +160,65 @@ After that you can either execute different suites separately or as a whole.
 |Test|Script|
 |---|---|
 |Unit tests|`npm run test`|
+|MySQL benchmark|`npm run run-benchmarks`|
 |Lexer speed test|`npm run time-lexer-speed`|
-|Real world example|`npm run run-benchmarks`|
 | All together|`npm run full-test`|
 
 The unit tests consist of tests for individual classes in the runtime (API tests) and the runtime test suite ported from Java.
 
-This suite consists of 530 tests and runs in about 9s.
+This suite consists of 809 tests and runs in about 0.6s.
 
-### Real World Example
+### MySQL Benchmark
 
-The following table shows the results of the benchmarks from the [antlr4wasm project](https://github.com/mike-lischke/antlr4wasm/tree/master/benchmarks/mysql). Only the antlr4ng results have been taken from this repository to reflect the current state. They show that the antlr4ng runtime demonstrates a performance advantage of 9% (for simple input) up to 35% (for complex input) over the next fastest JS/TS runtime in these benchmarks..
+The MySQL grammar is one of the largest and most complex grammars you can find for ANTLR4, which makes it a good test case for parser testing. The cross-runtime comparison is maintained in the [antlr4-runtime-benchmarks](https://github.com/mike-lischke/antlr4-runtime-benchmarks) repository, together with the grammars, generated recognizers and runners of all targets, the full methodology, the cold runs and the lexing/parsing split per fixture.
 
-|    | C++ |antlr4ng|antlr4|antlr4ts|antlr4wasm|
-|---:|---:|---:|---:|---:|---:|
-|Query Collection (cold)| 941 ms| <ins>169/1997 (2166) ms</ins>| 7789 ms| 3353 ms| 3217 ms|
-|  Bitrix Queries (cold)| 143 ms|  <ins>67/221 (287) ms</ins>| 1105 ms|  450 ms|  899 ms|
-|   Large Inserts (cold)|3590 ms|<ins>60656/871 (6927) ms</ins>|10607 ms|11539 ms|30466 ms|
-|Total (cold)           |4696 ms|<ins>6292/3089 (9381) ms</ins>|19532 ms|15371 ms|34612 ms|
-|||||||
-|Query Collection (warm)|  95 ms|  <ins>126/49 (175) ms</ins>|  215 ms|  266 ms| 1041 ms|
-|  Bitrix Queries (warm)|  52 ms|  <ins>61/33 (94) ms</ins>|  107 ms|  137 ms|  715 ms|
-|   Large Inserts (warm)|3564 ms|<ins>6024/855 (6879) ms</ins>|10539 ms|11461 ms|32425 ms|
-|Total (warm)           |3733 ms|<ins>6231/939 (7170) ms</ins>|10889 ms|11889 ms|34216 ms|
+All times are in milliseconds and cover a warm run over the three input files: each runtime parses the fixtures five times and the two slowest passes are dropped. The values were taken on 2026-12-12 with an Apple M4 Max (36 GB RAM, macOS 27.2.1) and antlr4ng 3.0.16:
 
-Underlined entries represent the shortest execution times among JavaScript/TypeScript runtimes (excluding C++, which outperforms all others). For antlr4ng, the results are split between lexing and parsing times. Note the high lexer execution times, which are due to the complexity of the MySQL lexer, featuring:
+|Runtime|Version|statements.txt|bitrix_queries_cut.sql|sakila-data.sql|Total|
+|:---|---:|---:|---:|---:|---:|
+|antlr4-cpp|4.13.2|53|29|2120|**2202**|
+|antlr4wasm|4.13.2 \*|72|37|2329|**2438**|
+|antlr4ng|3.0.16|113|60|4304|**4477**|
+|antlr4|4.13.2|145|70|6701|**6916**|
+|antlr4ts|0.5.0-alpha.4|166|85|6917|**7168**|
+|antlr-rust|0.12.0 \*|81|62|1831|**1974**|
+
+![MySQL parser benchmarks](docs/charts/mysql.svg)
+
+antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 22% less time than `antlr4` (the next fastest JS/TS runtime) for the query collection, 14% less for the Bitrix queries and 36% less for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs about half the time of antlr4ng.
+
+\* antlr4wasm is the C++ target compiled to WebAssembly with Emscripten, not a separate runtime. The antlr-rust target still runs on runtime version 0.12.0, because the current release moved to a new semantic hook API that the benchmark has not been ported to yet.
+
+Note the high lexer execution times, which are due to the complexity of the MySQL lexer, featuring:
 
 - 126 predicates
 - 40 lexer actions
 
-The benchmarks consist of a set of query files parsed by a MySQL parser. The MySQL grammar is one of the largest and most complex grammars you can find for ANTLR4, which I think makes it a perfect test case for parser testing.
+The input files are:
 
-The query collection file contains more than 900 MySQL queries of all kinds, from very simple comments-only statements to complex stored procedures, including some deeply nested select queries that can easily exhaust the available stack space (in certain situations, such as parsing in a thread with default stack size). The MySQL server version used was 8.2 (the grammar allows dynamic switching of server versions).
+- `statements.txt` — the query collection with more than 900 MySQL queries of all kinds, from comment-only statements to complex stored procedures, including deeply nested select queries that can easily exhaust the available stack space. The minimum MySQL server version used is 8.4.0.
+- `bitrix_queries_cut.sql` — a copy of the largest test file in [grammars-v4](https://github.com/antlr/grammars-v4/tree/master/sql/mysql/Positive-Technologies/examples), which is known to be very slow to parse with other MySQL grammars.
+- `sakila-data.sql` — the large binary inserts file. It contains only a few dozen queries, but they are really large and deeply recursive, so they stress the prediction engine of the parser and often touch uncached DFA states. One query contains binary (image) data with input characters from the entire UTF-8 range.
 
-The large binary inserts file contains only a few dozen queries, but they are really large with deep recursions, so they stress the parser's prediction engine and often touch uncached DFA states because of the lexer predicates. In addition, one query contains binary (image) data with input characters from the entire UTF-8 range.
+### Benchmarking This Repository
 
-The Bitrix file is a copy of the largest test file in [this repository](https://github.com/antlr/grammars-v4/tree/master/sql/mysql/Positive-Technologies/examples), and is known to be very slow to parse with other MySQL grammars. The one used here, however, is fast.
+The table above is produced by the benchmark repository, which measures the published runtime packages. To measure the sources of this repository instead, with the lexing and parsing times reported separately, run:
+
+```bash
+npm run build
+npm run run-benchmarks
+```
+
+The runner parses all three files once with a cold DFA and then in five warm passes, for which the two slowest passes are dropped. The run for release 3.1.0 on an Apple M4 Max (36 GB RAM, macOS 27.2.1, Node.js 26.10.0) took:
+
+|Fixture|Cold total|Warm lexing|Warm parsing|Warm total|
+|:---|---:|---:|---:|---:|
+|statements.txt|1511|84|40|123|
+|bitrix_queries_cut.sql|203|41|28|69|
+|sakila-data.sql|4785|4108|692|4800|
+|**Total**|**6499**|**4209**|**761**|**4970**|
+
+The warm values are in the same range as the antlr4ng row of the cross-runtime table; the remaining difference comes from the runtime version measured there, the machine load and the Node.js version. This table is refreshed with every release.
 
 ### Lexer Speed Test
 
@@ -222,19 +245,19 @@ The original Java execution times have been taken on OS X with a 4 GHz Intel Cor
 The execute times on last release of this runtime have been measured as:
 
 ```bash
-                loadNewUTF8 average time   306µs size  29191b over 3500 loads of 29191 symbols from Parser.java
-                loadNewUTF8 average time    71µs size   7552b over 3500 loads of  7552 symbols from RuleContext.java
-                loadNewUTF8 average time   117µs size  31784b over 3500 loads of 13379 symbols from udhr_hin.txt
+                loadNewUTF8 average time    22µs size  29191b over 3500 loads of 29191 symbols from Parser.java
+                loadNewUTF8 average time     6µs size   7552b over 3500 loads of  7552 symbols from RuleContext.java
+                loadNewUTF8 average time    11µs size  31784b over 3500 loads of 13379 symbols from udhr_hin.txt
 
-             lexNewJavaUTF8 average time   678µs over 2000 runs of 29191 symbols
-             lexNewJavaUTF8 average time  1869µs over 2000 runs of 29191 symbols DFA cleared
+             lexNewJavaUTF8 average time   418µs over 2000 runs of 29191 symbols
+             lexNewJavaUTF8 average time  1112µs over 2000 runs of 29191 symbols DFA cleared
 
-         lexNewGraphemeUTF8 average time  8003µs over  400 runs of  6614 symbols from udhr_kor.txt
-         lexNewGraphemeUTF8 average time  8107µs over  400 runs of  6614 symbols from udhr_kor.txt DFA cleared
-         lexNewGraphemeUTF8 average time 13197µs over  400 runs of 13379 symbols from udhr_hin.txt
-         lexNewGraphemeUTF8 average time 13262µs over  400 runs of 13379 symbols from udhr_hin.txt DFA cleared
-         lexNewGraphemeUTF8 average time   208µs over  400 runs of    85 symbols from emoji.txt
-         lexNewGraphemeUTF8 average time   239µs over  400 runs of    85 symbols from emoji.txt DFA cleared
+         lexNewGraphemeUTF8 average time  4511µs over  400 runs of  6614 symbols from udhr_kor.txt
+         lexNewGraphemeUTF8 average time  4592µs over  400 runs of  6614 symbols from udhr_kor.txt DFA cleared
+         lexNewGraphemeUTF8 average time  7455µs over  400 runs of 13379 symbols from udhr_hin.txt
+         lexNewGraphemeUTF8 average time  7559µs over  400 runs of 13379 symbols from udhr_hin.txt DFA cleared
+         lexNewGraphemeUTF8 average time   110µs over  400 runs of    85 symbols from emoji.txt
+         lexNewGraphemeUTF8 average time   128µs over  400 runs of    85 symbols from emoji.txt DFA cleared
 ```
 
 Note: Some of the corpus sizes differ due to the restructuring of the test. However, the numbers are not directly comparable anyway, as they were taken on different machines.
