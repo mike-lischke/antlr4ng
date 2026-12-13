@@ -166,7 +166,7 @@ After that you can either execute different suites separately or as a whole.
 
 The unit tests consist of tests for individual classes in the runtime (API tests) and the runtime test suite ported from Java.
 
-This suite consists of 809 tests and runs in about 0.6s.
+This suite consists of 809 tests and runs in about a second with a warm Vitest transform cache; when the cache is cold (for example after a clean checkout) it takes about 3s, mostly for transforming the specs.
 
 ### MySQL Benchmark
 
