@@ -8,6 +8,19 @@
 
 Note: the previously used peer dependency `antlr4ng-cli` is no longer used and has been deprecated. Instead the new antlr-ng tool is now used for parser generation.
 
+## 3.1.0
+
+- Fixed a DFA bug that conflated configuration sets sharing a 32-bit hash. `DFA` now resolves collisions with the configuration set equality, as the Java runtime does, so a state is only returned for the configuration set it was computed from. Before, the first input that populated a hash bucket could permanently break another valid input.
+- Fixed the ATN config factories, which left `reachesIntoOuterContext` and `precedenceFilterSuppressed` undefined, so their configs compared unequal to derived ones. The `LexerATNConfig` merge path also forced the semantic context to `NONE` and skipped the non-greedy quantifier check.
+- Fixed `HashMap.equals` (compared only the keys), `LexerActionExecutor.isPositionDependent` (was never computed), `SemanticContext.filterPrecedencePredicates` (kept all precedence predicates instead of the lowest), `ListTokenSource.getSourceName` (returned an empty string) and `BufferedTokenStream.getTokens` (used an exclusive stop index).
+- Fixed the lexer's column tracking across newline characters (#70) and the `TS2380` error when building with strict mode enabled (#102).
+- Added `ATN.getState`, `getRuleStartState` and `getRuleStopState`, which return a state or throw instead of relying on non-null assertions.
+- Exported `MultiMap`, `EqualityComparator` and the available equality comparators.
+- Performance: a char stream created from a string keeps the string for BMP-only input instead of building a code point array, and the ATN config constructors no longer allocate an options object.
+- Adopted TypeScript 7 with strict null checks. Array element types now include `undefined`/`null` where the runtime leaves slots empty, for example `DFAState.edges` is `Array<DFAState | undefined>`, which may require an additional check in code that reads DFA internals.
+- Added unit tests for the ATN, prediction and DFA layers, the parse tree, error handling, patterns, XPath and the helpers. The suite now has 809 tests.
+- Fixed the visitor example in the ReadMe (#97) and the broken logo links (#107).
+
 ## 3.0.16
 
 - Upgraded dev dependencies.
