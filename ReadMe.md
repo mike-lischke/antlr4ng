@@ -176,18 +176,18 @@ All times are in milliseconds and cover a warm run over the three input files: e
 
 |Runtime|Version|statements.txt|bitrix_queries_cut.sql|sakila-data.sql|Total|
 |:---|---:|---:|---:|---:|---:|
-|antlr4-cpp|4.13.2|52|29|2094|**2175**|
-|antlr4wasm|4.13.2 \*|73|37|2306|**2416**|
-|antlr4ng|3.1.0|121|65|4597|**4783**|
-|antlr4|4.13.2|168|84|7640|**7892**|
-|antlr4ts|0.5.0-alpha.4|183|100|7343|**7626**|
+|antlr4-cpp|4.13.2|54|30|2185|**2269**|
+|antlr4wasm|4.13.2 \*|72|37|2360|**2469**|
+|antlr4ng|3.1.0|123|64|4669|**4856**|
+|antlr4|4.13.2|155|74|7290|**7519**|
+|antlr4ts|0.5.0-alpha.4|178|91|7387|**7656**|
 |antlr-rust|0.12.0 \*|81|62|1831|**1974**|
 
 ![MySQL parser benchmarks](docs/charts/mysql.svg)
 
-antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 34–37% less time than `antlr4ts` (the next fastest JS/TS runtime) across the three fixtures, and about 40% less than `antlr4` for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs less than half the time of antlr4ng.
+antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 37% less time than `antlr4ts` (the next fastest JS/TS runtime) across the three fixtures, and about 36% less than `antlr4` for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs less than half the time of antlr4ng.
 
-Note on the measurement method: with 3.1.0 the benchmark repository switched its TypeScript runners from `ts-node` (tsc) to `tsx` (esbuild). That changes the measured times, and not uniformly. It was verified against the same sources compiled with tsc: antlr4ng stays within about 2%, `antlr4` measures 7–15% slower, and the `antlr4ts` constant-folding parse time doubles (43 ms with tsc, 195 ms with esbuild), while the lexing times are unaffected. The loader only transforms the TypeScript sources, so the difference must come from how the generated recognizers and the runtime code behave after the esbuild transform. Until that is understood, compare these numbers with earlier tables with care.
+Note on the measurement method: the benchmark repository transpiles the TypeScript targets with esbuild and measures the resulting JavaScript. It does not measure through the `tsx` loader, because `tsx` always enables esbuild's `keepNames`. That option emits a `static { __name(this, "…") }` block per class, which defines the class name with `Object.defineProperty` and moves the constructor into dictionary mode, so every read of a static token constant (`PParser.T0`, …) becomes a hash lookup. The generated recognizers read those constants in their innermost loops, which is why `keepNames` doubled the `antlr4ts` constant-folding parse time (43 ms to 195 ms) and made `antlr4` 7–15% slower. Without it the measured times match the tsc build.
 
 \* antlr4wasm is the C++ target compiled to WebAssembly with Emscripten, not a separate runtime. The antlr-rust target still runs on runtime version 0.12.0, because the current release moved to a new semantic hook API that the benchmark has not been ported to yet.
 
@@ -211,16 +211,16 @@ npm run build
 npm run run-benchmarks
 ```
 
-The runner parses all three files once with a cold DFA and then in five warm passes, for which the two slowest passes are dropped. The run for release 3.1.0 on an Apple M4 Max (36 GB RAM, macOS 27.2.1, Node.js 26.10.0) took:
+The runner parses all three files once with a cold DFA and then in five warm passes, for which the two slowest passes are dropped. The run for release 3.1.0 on an Apple M4 Max (36 GB RAM, macOS 27.2.1, Node.js 26.15.0) took:
 
 |Fixture|Cold total|Warm lexing|Warm parsing|Warm total|
 |:---|---:|---:|---:|---:|
-|statements.txt|1511|84|40|123|
-|bitrix_queries_cut.sql|203|41|28|69|
-|sakila-data.sql|4785|4108|692|4800|
-|**Total**|**6499**|**4209**|**761**|**4970**|
+|statements.txt|1509|84|40|124|
+|bitrix_queries_cut.sql|204|42|28|70|
+|sakila-data.sql|4861|4150|694|4844|
+|**Total**|**6574**|**4276**|**762**|**5038**|
 
-The warm values are in the same range as the antlr4ng row of the cross-runtime table; both runs use `tsx`, so the remaining difference comes from the machine load and the Node.js version. This table is refreshed with every release.
+The two tables are not directly comparable: this runner splits the input with `determineStatementRanges` and drops statements below server version 8.4, while the benchmark repository splits on `$$$`. This runner is also started through `tsx`, so esbuild's `keepNames` is active here (see the note above), while the benchmark repository measures transpiled output. Compare each table only with its own earlier runs. This table is refreshed with every release.
 
 ### Lexer Speed Test
 

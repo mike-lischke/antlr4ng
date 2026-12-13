@@ -14,20 +14,20 @@
   <line x1="80" y1="60" x2="730" y2="60" stroke="#d8dee4" stroke-width="1"/>
   <text x="68" y="64" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">10000</text>
   <text x="20" y="185" text-anchor="middle" transform="rotate(-90 20 185)" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">milliseconds</text>
-  <rect x="104.37499999999999" y="255.625" width="59.583333333333336" height="54.375" fill="#4e79a7" rx="2"/>
-  <text x="134.16666666666666" y="245.625" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2175</text>
+  <rect x="104.37499999999999" y="253.275" width="59.583333333333336" height="56.724999999999994" fill="#4e79a7" rx="2"/>
+  <text x="134.16666666666666" y="243.275" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2269</text>
   <text x="134.16666666666666" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4-cpp</text>
-  <rect x="212.70833333333334" y="249.6" width="59.583333333333336" height="60.400000000000006" fill="#e15759" rx="2"/>
-  <text x="242.5" y="239.6" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2416</text>
+  <rect x="212.70833333333334" y="248.275" width="59.583333333333336" height="61.725" fill="#e15759" rx="2"/>
+  <text x="242.5" y="238.275" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2469</text>
   <text x="242.5" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4wasm</text>
-  <rect x="321.04166666666663" y="190.425" width="59.583333333333336" height="119.575" fill="#f28e2b" rx="2"/>
-  <text x="350.8333333333333" y="180.425" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">4783</text>
+  <rect x="321.04166666666663" y="188.60000000000002" width="59.583333333333336" height="121.39999999999999" fill="#f28e2b" rx="2"/>
+  <text x="350.8333333333333" y="178.60000000000002" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">4856</text>
   <text x="350.8333333333333" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4ng</text>
-  <rect x="429.37499999999994" y="112.69999999999999" width="59.583333333333336" height="197.3" fill="#59a14f" rx="2"/>
-  <text x="459.16666666666663" y="102.69999999999999" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7892</text>
+  <rect x="429.37499999999994" y="122.025" width="59.583333333333336" height="187.975" fill="#59a14f" rx="2"/>
+  <text x="459.16666666666663" y="112.025" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7519</text>
   <text x="459.16666666666663" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4</text>
-  <rect x="537.7083333333334" y="119.35000000000002" width="59.583333333333336" height="190.64999999999998" fill="#b07aa1" rx="2"/>
-  <text x="567.5" y="109.35000000000002" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7626</text>
+  <rect x="537.7083333333334" y="118.60000000000002" width="59.583333333333336" height="191.39999999999998" fill="#b07aa1" rx="2"/>
+  <text x="567.5" y="108.60000000000002" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7656</text>
   <text x="567.5" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4ts</text>
   <rect x="646.0416666666666" y="260.65" width="59.583333333333336" height="49.35" fill="#76b7b2" rx="2"/>
   <text x="675.8333333333333" y="250.64999999999998" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">1974</text>
