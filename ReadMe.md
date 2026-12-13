@@ -176,12 +176,12 @@ All times are in milliseconds and cover a warm run over the three input files: e
 
 |Runtime|Version|statements.txt|bitrix_queries_cut.sql|sakila-data.sql|Total|
 |:---|---:|---:|---:|---:|---:|
-|antlr4-cpp|4.13.2|53|29|2124|**2206**|
-|antlr4wasm|4.13.2 \*|72|36|2338|**2446**|
-|antlr4ng|3.1.0|120|63|4610|**4793**|
-|antlr4|4.13.2|154|74|7211|**7439**|
-|antlr4ts|0.5.0-alpha.4|175|87|7188|**7450**|
-|antlr-rust|0.12.0 \*|82|63|1848|**1993**|
+|antlr4-cpp|4.13.2|55|30|2195|**2280**|
+|antlr4wasm|4.13.2 \*|74|37|2465|**2576**|
+|antlr4ng|3.1.0|121|63|4723|**4907**|
+|antlr4|4.13.2|154|74|7256|**7484**|
+|antlr4ts|0.5.0-alpha.4|178|91|7375|**7644**|
+|antlr-rust|0.12.0 \*|83|64|1897|**2044**|
 
 ![MySQL parser benchmarks](docs/charts/mysql.svg)
 
@@ -215,10 +215,10 @@ The runner parses all three files once with a cold DFA and then in five warm pas
 
 |Fixture|Cold total|Warm lexing|Warm parsing|Warm total|
 |:---|---:|---:|---:|---:|
-|statements.txt|1509|84|40|124|
-|bitrix_queries_cut.sql|204|42|28|70|
-|sakila-data.sql|4861|4150|694|4844|
-|**Total**|**6574**|**4276**|**762**|**5038**|
+|statements.txt|1510|84|41|125|
+|bitrix_queries_cut.sql|207|41|29|70|
+|sakila-data.sql|4912|4149|707|4856|
+|**Total**|**6629**|**4274**|**777**|**5051**|
 
 The two tables are not directly comparable: this runner splits the input with `determineStatementRanges` and drops statements below server version 8.4, while the benchmark repository splits on `$$$`. This runner is also started through `tsx`, so esbuild's `keepNames` is active here (see the note above), while the benchmark repository measures transpiled output. Compare each table only with its own earlier runs. This table is refreshed with every release.
 
