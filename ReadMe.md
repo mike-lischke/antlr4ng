@@ -176,16 +176,16 @@ All times are in milliseconds and cover a warm run over the three input files: e
 
 |Runtime|Version|statements.txt|bitrix_queries_cut.sql|sakila-data.sql|Total|
 |:---|---:|---:|---:|---:|---:|
-|antlr4-cpp|4.13.2|54|30|2185|**2269**|
-|antlr4wasm|4.13.2 \*|72|37|2360|**2469**|
-|antlr4ng|3.1.0|123|64|4669|**4856**|
-|antlr4|4.13.2|155|74|7290|**7519**|
-|antlr4ts|0.5.0-alpha.4|178|91|7387|**7656**|
-|antlr-rust|0.12.0 \*|81|62|1831|**1974**|
+|antlr4-cpp|4.13.2|53|29|2124|**2206**|
+|antlr4wasm|4.13.2 \*|72|36|2338|**2446**|
+|antlr4ng|3.1.0|120|63|4610|**4793**|
+|antlr4|4.13.2|154|74|7211|**7439**|
+|antlr4ts|0.5.0-alpha.4|175|87|7188|**7450**|
+|antlr-rust|0.12.0 \*|82|63|1848|**1993**|
 
 ![MySQL parser benchmarks](docs/charts/mysql.svg)
 
-antlr4ng is the fastest JavaScript/TypeScript runtime in this list: it needs about 37% less time than `antlr4ts` (the next fastest JS/TS runtime) across the three fixtures, and about 36% less than `antlr4` for the large inserts. Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs less than half the time of antlr4ng.
+antlr4ng is the fastest JavaScript/TypeScript runtime in this list: its total is about 36% below the next fastest JS/TS runtimes (`antlr4ts` and `antlr4`, which are within 1% of each other). Of the listed runtimes only the compiled targets are faster; the native C++ runtime needs less than half the time of antlr4ng.
 
 Note on the measurement method: the benchmark repository transpiles the TypeScript targets with esbuild and measures the resulting JavaScript. It does not measure through the `tsx` loader, because `tsx` always enables esbuild's `keepNames`. That option emits a `static { __name(this, "…") }` block per class, which defines the class name with `Object.defineProperty` and moves the constructor into dictionary mode, so every read of a static token constant (`PParser.T0`, …) becomes a hash lookup. The generated recognizers read those constants in their innermost loops, which is why `keepNames` doubled the `antlr4ts` constant-folding parse time (43 ms to 195 ms) and made `antlr4` 7–15% slower. Without it the measured times match the tsc build.
 

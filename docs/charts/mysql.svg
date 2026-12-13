@@ -3,33 +3,31 @@
   <text x="380" y="34" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="600" fill="#1f2328">MySQL parser benchmarks, warm time in ms</text>
   <line x1="80" y1="310" x2="730" y2="310" stroke="#8c959f" stroke-width="1"/>
   <text x="68" y="314" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">0</text>
-  <line x1="80" y1="260" x2="730" y2="260" stroke="#d8dee4" stroke-width="1"/>
-  <text x="68" y="264" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">2000</text>
-  <line x1="80" y1="210" x2="730" y2="210" stroke="#d8dee4" stroke-width="1"/>
-  <text x="68" y="214" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">4000</text>
-  <line x1="80" y1="160" x2="730" y2="160" stroke="#d8dee4" stroke-width="1"/>
-  <text x="68" y="164" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">6000</text>
-  <line x1="80" y1="110" x2="730" y2="110" stroke="#d8dee4" stroke-width="1"/>
-  <text x="68" y="114" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">8000</text>
+  <line x1="80" y1="247.5" x2="730" y2="247.5" stroke="#d8dee4" stroke-width="1"/>
+  <text x="68" y="251.5" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">2000</text>
+  <line x1="80" y1="185" x2="730" y2="185" stroke="#d8dee4" stroke-width="1"/>
+  <text x="68" y="189" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">4000</text>
+  <line x1="80" y1="122.5" x2="730" y2="122.5" stroke="#d8dee4" stroke-width="1"/>
+  <text x="68" y="126.5" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">6000</text>
   <line x1="80" y1="60" x2="730" y2="60" stroke="#d8dee4" stroke-width="1"/>
-  <text x="68" y="64" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">10000</text>
+  <text x="68" y="64" text-anchor="end" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">8000</text>
   <text x="20" y="185" text-anchor="middle" transform="rotate(-90 20 185)" font-family="system-ui, sans-serif" font-size="12" fill="#57606a">milliseconds</text>
-  <rect x="104.37499999999999" y="253.275" width="59.583333333333336" height="56.724999999999994" fill="#4e79a7" rx="2"/>
-  <text x="134.16666666666666" y="243.275" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2269</text>
+  <rect x="104.37499999999999" y="241.0625" width="59.583333333333336" height="68.9375" fill="#4e79a7" rx="2"/>
+  <text x="134.16666666666666" y="231.0625" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2206</text>
   <text x="134.16666666666666" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4-cpp</text>
-  <rect x="212.70833333333334" y="248.275" width="59.583333333333336" height="61.725" fill="#e15759" rx="2"/>
-  <text x="242.5" y="238.275" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2469</text>
+  <rect x="212.70833333333334" y="233.5625" width="59.583333333333336" height="76.4375" fill="#e15759" rx="2"/>
+  <text x="242.5" y="223.5625" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">2446</text>
   <text x="242.5" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4wasm</text>
-  <rect x="321.04166666666663" y="188.60000000000002" width="59.583333333333336" height="121.39999999999999" fill="#f28e2b" rx="2"/>
-  <text x="350.8333333333333" y="178.60000000000002" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">4856</text>
+  <rect x="321.04166666666663" y="160.21875" width="59.583333333333336" height="149.78125" fill="#f28e2b" rx="2"/>
+  <text x="350.8333333333333" y="150.21875" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">4793</text>
   <text x="350.8333333333333" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4ng</text>
-  <rect x="429.37499999999994" y="122.025" width="59.583333333333336" height="187.975" fill="#59a14f" rx="2"/>
-  <text x="459.16666666666663" y="112.025" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7519</text>
+  <rect x="429.37499999999994" y="77.53125" width="59.583333333333336" height="232.46875" fill="#59a14f" rx="2"/>
+  <text x="459.16666666666663" y="67.53125" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7439</text>
   <text x="459.16666666666663" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4</text>
-  <rect x="537.7083333333334" y="118.60000000000002" width="59.583333333333336" height="191.39999999999998" fill="#b07aa1" rx="2"/>
-  <text x="567.5" y="108.60000000000002" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7656</text>
+  <rect x="537.7083333333334" y="77.1875" width="59.583333333333336" height="232.8125" fill="#b07aa1" rx="2"/>
+  <text x="567.5" y="67.1875" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">7450</text>
   <text x="567.5" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr4ts</text>
-  <rect x="646.0416666666666" y="260.65" width="59.583333333333336" height="49.35" fill="#76b7b2" rx="2"/>
-  <text x="675.8333333333333" y="250.64999999999998" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">1974</text>
+  <rect x="646.0416666666666" y="247.71875" width="59.583333333333336" height="62.28125" fill="#76b7b2" rx="2"/>
+  <text x="675.8333333333333" y="237.71875" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">1993</text>
   <text x="675.8333333333333" y="336" text-anchor="middle" font-family="system-ui, sans-serif" font-size="13" fill="#1f2328">antlr-rust</text>
 </svg>
